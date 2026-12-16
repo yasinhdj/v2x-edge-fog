@@ -1,7 +1,10 @@
 # Run settings shared by the experiment scripts (command-line options override them).
-duration_ms: 10000                 # simulated time of one YAFS run
+duration_ms: 60000                 # simulated time of one YAFS run (was 10000)
 vehicles: [50, 200, 350, 500]      # fleet sizes
-seeds: [1]                         # one run per seed
+seeds: [1, 2, 3, 4, 5]             # one run per seed (was [1])
+measurement:                       # only requests sent in [warmup, duration - drain] are counted
+  warmup_ms: 5000                  # empty system at t = 0
+  drain_ms: 5000                   # = largest deadline: late requests still get the chance to return
 architectures: [A_CLOUD_ONLY, B_EDGE_CLOUD, C_FOG_CLOUD, D_EDGE_FOG_CLOUD]
 
 sumo:

@@ -11,16 +11,16 @@ Alert:          # collision alert
   request_bytes: 500
   response_bytes: 200
   period_ms: 500
-  deadline_ms: 20
+  deadline_ms: 20         # 3GPP TS 22.185 pre-crash sensing warning
 Traffic:        # traffic optimisation
   instructions_mi: 200
   request_bytes: 20000
   response_bytes: 5000
   period_ms: 2000
   deadline_ms: 500
-HDMap:          # HD map analysis
-  instructions_mi: 2000
-  request_bytes: 3000000
-  response_bytes: 2000000
+HDMap:          # HD map update: car reports changes, gets the map tile delta
+  instructions_mi: 1000   # was 2000
+  request_bytes: 50000    # was 3000000
+  response_bytes: 500000  # was 2000000
   period_ms: 10000
   deadline_ms: 5000
