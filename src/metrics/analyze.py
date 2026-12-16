@@ -71,6 +71,9 @@ def summarize(csv_path, num_vehicles, sim_time_ms, warmup_ms=None, drain_ms=None
     warmup_ms = WARMUP_MS if warmup_ms is None else warmup_ms
     drain_ms = DRAIN_MS if drain_ms is None else drain_ms
     t0, t1 = warmup_ms, sim_time_ms - drain_ms
+    if t1 <= t0:
+        raise ValueError("duree %.0f ms trop courte pour la fenetre de mesure (warmup %.0f + drain %.0f ms)"
+                         % (sim_time_ms, warmup_ms, drain_ms))
     window_s = (t1 - t0) / 1000.0
 
     df = pd.read_csv(csv_path)
