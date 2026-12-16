@@ -47,9 +47,21 @@ TraCI and the rest, and makes the `src/` packages importable from anywhere.
 
 ```powershell
 python tests\test_small.py                                   # smoke test
-python -m mobility.export_zones --vehicles 50 200 350 500    # SUMO -> scenarios\road\zones_N.json
+python -m mobility.export_zones --vehicles 50 200 350 500 --at 202   # SUMO -> scenarios\road\zones_N.json
 python experiments\run_experiments.py --sumo                 # A to D, positions from SUMO
 python experiments\run_experiments.py --vehicles 50 200      # A to D, random positions
 python analysis\plot_results.py results\processed\sumo\summary.csv
 python demo\sumo_demo.py --config ALL                        # sumo-gui demo
+```
+
+## Parameters and results
+
+Every parameter and the reason for its value: [docs/parameters.md](docs/parameters.md).
+Current results (A to D, 50 to 500 cars, 5 seeds, SUMO positions): `results/processed/sumo/`
+(`summary_agg.csv` and the charts). Re-create them with:
+
+```powershell
+python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
+python experiments\run_sumo_series.py
+python analysis\plot_results.py results\processed\sumo\summary_agg.csv
 ```

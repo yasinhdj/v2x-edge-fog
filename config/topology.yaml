@@ -29,8 +29,8 @@ links:
     bandwidth_mbps: 27     # 802.11p max data rate
     delay_ms: 1
   rsu_fog:
-    bandwidth_mbps: 1000
-    delay_ms: 15
+    bandwidth_mbps: 1000   # metro fibre
+    delay_ms: 5            # was 15: district server a few km away
   fog_cloud:
-    bandwidth_mbps: 100
-    delay_ms: 85           # Cloud = 15 + 85 = 100 ms from the RSU
+    bandwidth_mbps: 1000   # was 100: regional backhaul
+    delay_ms: 30           # was 85: Cloud = 5 + 30 = 35 ms one way from the RSU (~70 ms round trip)

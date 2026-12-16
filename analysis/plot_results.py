@@ -16,6 +16,8 @@ df = pd.read_csv(path)
 apps = list(DEADLINE_MS)
 label = {"A_CLOUD_ONLY": "A Cloud seul", "B_EDGE_CLOUD": "B Edge+Cloud",
          "C_FOG_CLOUD": "C Fog+Cloud", "D_EDGE_FOG_CLOUD": "D Edge+Fog+Cloud"}
+# petit decalage horizontal pour voir les courbes qui se superposent (meme placement)
+offset = {"A_CLOUD_ONLY": -9, "B_EDGE_CLOUD": -3, "C_FOG_CLOUD": 3, "D_EDGE_FOG_CLOUD": 9}
 style = {"A_CLOUD_ONLY": ("#d62728", "o"), "B_EDGE_CLOUD": ("#2ca02c", "s"),
          "C_FOG_CLOUD": ("#ff7f0e", "^"), "D_EDGE_FOG_CLOUD": ("#1f77b4", "D")}
 
@@ -34,13 +36,15 @@ for metric, title, fname, logy in charts:
         for cfg, g in df[df.app == app].groupby("config"):
             g = g.sort_values("vehicles")
             color, marker = style.get(cfg, (None, "o"))
-            ax.errorbar(g.vehicles, g[metric + "_mean"], yerr=g.get(metric + "_ci95"),
-                        marker=marker, color=color, capsize=3, label=label.get(cfg, cfg))
+            ax.errorbar(g.vehicles + offset.get(cfg, 0), g[metric + "_mean"], yerr=g.get(metric + "_ci95"),
+                        marker=marker, color=color, capsize=3, alpha=.85, label=label.get(cfg, cfg))
         if metric in ("mean_ms", "p95_ms"):
             ax.axhline(DEADLINE_MS[app], color="grey", ls="--", lw=1, label="echeance")
         ax.set_title(app); ax.set_xlabel("Nombre de vehicules"); ax.set_ylabel(title)
         if logy:
             ax.set_yscale("log")
+        elif metric in ("success_rate", "pdr", "cpu_util"):
+            ax.set_ylim(-0.03, 1.05)
         ax.grid(alpha=.3)
     axes[0].legend(fontsize=8)
     fig.tight_layout()
