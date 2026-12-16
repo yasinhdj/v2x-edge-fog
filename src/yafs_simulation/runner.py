@@ -2,7 +2,6 @@
 import os, io, random, contextlib
 
 import numpy as np
-from yafs.core import Sim
 from yafs.topology import Topology
 from yafs.population import Statical
 from yafs.distribution import exponential_distribution
@@ -11,6 +10,7 @@ from yafs_simulation.topology import build_topology, REPLICAS
 from yafs_simulation.apps import APPS, create_application
 from yafs_simulation.placement import TierPlacement, CONFIGS
 from yafs_simulation.selection import NearestSelection
+from yafs_simulation.network import V2XSim
 
 
 def run_one(config, num_vehicles, sim_time, out_dir, seed=1, rsu_of_vehicle=None):
@@ -27,7 +27,7 @@ def run_one(config, num_vehicles, sim_time, out_dir, seed=1, rsu_of_vehicle=None
 def _run(config, num_vehicles, sim_time, out_dir, seed, rsu_of_vehicle):
     t = Topology()
     t.load(build_topology(num_vehicles, rsu_of_vehicle=rsu_of_vehicle, seed=seed))
-    s = Sim(t, default_results_path=os.path.join(out_dir, "sim_trace"))
+    s = V2XSim(t, default_results_path=os.path.join(out_dir, "sim_trace"))
     selector = NearestSelection()
 
     for name, (_, _, _, period) in APPS.items():
