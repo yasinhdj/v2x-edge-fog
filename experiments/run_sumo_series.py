@@ -10,8 +10,10 @@ import os, sys
 
 from run_experiments import main
 
-sizes = [a for a in sys.argv[1:] if a.isdigit()]
-argv = ["--sumo", "--jobs", str(os.cpu_count() or 1)]
-if sizes:
-    argv += ["--vehicles"] + sizes
-main(argv)
+if __name__ == "__main__":      # obligatoire sous Windows (processus paralleles en mode "spawn")
+    sizes = [a for a in sys.argv[1:] if a.isdigit()]
+    # 4 simulations en parallele au plus : ~260 Mo de memoire chacune a 500 vehicules
+    argv = ["--sumo", "--jobs", str(min(4, os.cpu_count() or 1))]
+    if sizes:
+        argv += ["--vehicles"] + sizes
+    main(argv)
