@@ -14,6 +14,7 @@ class NearestSelection(Selection):
     def __init__(self):
         self.rr = {}          # compteurs de repartition tournante
         self.cache = {}       # (src, dst) -> chemin
+        self.origin = {}      # (app, id du message) -> DES du capteur d'origine
 
     def _path(self, G, src, dst):
         key = (src, dst)
@@ -30,6 +31,10 @@ class NearestSelection(Selection):
         if message.name.endswith(".B"):
             origin = message.original_DES_src
             if origin is None:
+                # YAFS 3.x ne recopie pas original_DES_src dans la reponse ;
+                # on retrouve l'origine grace a l'id du message (conserve par YAFS).
+                origin = self.origin.pop((app_name, message.id), None)
+            if origin is None:
                 raise RuntimeError(
                     "message.original_DES_src est vide pour %s : le coeur de YAFS ne "
                     "propage pas l'origine. Envoyer a Claude le resultat de : "
@@ -41,6 +46,8 @@ class NearestSelection(Selection):
             raise RuntimeError("Aucun actionneur sur le noeud %s" % target_node)
 
         # ---- requete vers le deploiement le plus proche ----
+        if message.original_DES_src is not None:
+            self.origin[(app_name, message.id)] = message.original_DES_src
         cands = []
         for des in DES_dst:
             node = alloc_DES[des]
