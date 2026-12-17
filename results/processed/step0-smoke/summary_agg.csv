@@ -1,0 +1,4 @@
+config,vehicles,app,tier,seeds,sent_mean,sent_ci95,completed_mean,completed_ci95,pdr_mean,pdr_ci95,success_rate_mean,success_rate_ci95,throughput_rps_mean,throughput_rps_ci95,mean_ms_mean,mean_ms_ci95,p50_ms_mean,p50_ms_ci95,p95_ms_mean,p95_ms_ci95,uplink_ms_mean,uplink_ms_ci95,compute_queue_ms_mean,compute_queue_ms_ci95,downlink_ms_mean,downlink_ms_ci95,cpu_util_mean,cpu_util_ci95
+A_CLOUD_ONLY,50,Alert,cloud,1,207.0,,207.0,,1.0,,0.0,,103.5,,75.88925961710375,,72.71860740740613,,74.08975407407286,,36.21647020933927,,0.5,,39.172789407764476,,0.006286458333333333,
+A_CLOUD_ONLY,50,HDMap,cloud,1,8.0,,8.0,,1.0,,1.0,,4.0,,343.7631629629618,,343.76296296296186,,343.7640029629616,,51.61481481481405,,100.0,,192.14834814814776,,0.06666666666666667,
+A_CLOUD_ONLY,50,Traffic,cloud,1,52.0,,52.0,,1.0,,1.0,,26.0,,101.12464387464482,,99.80740740740839,,99.80740740740839,,42.2459259259258,,20.0,,38.87871794871902,,0.059583333333333335,

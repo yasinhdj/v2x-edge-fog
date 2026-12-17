@@ -37,8 +37,7 @@ class NearestSelection(Selection):
             if origin is None:
                 raise RuntimeError(
                     "message.original_DES_src est vide pour %s : le coeur de YAFS ne "
-                    "propage pas l'origine. Envoyer a Claude le resultat de : "
-                    "findstr /n /i original_DES_src src\\yafs\\core.py" % message.name)
+                    "propage pas l'origine." % message.name)
             target_node = alloc_DES[origin]
             for des in DES_dst:
                 if alloc_DES[des] == target_node:
