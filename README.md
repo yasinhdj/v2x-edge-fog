@@ -65,3 +65,19 @@ python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
 python experiments\run_sumo_series.py
 python analysis\plot_results.py results\processed\sumo\summary_agg.csv
 ```
+
+## Modèle de liens et lecture des résultats
+
+Le temps de propagation est un délai fixe ajouté à chaque message. Dans le modèle réseau
+YAFS 3.1 d'origine, le lien reste toutefois occupé pendant transmission **et** propagation.
+Cela sérialise artificiellement les messages et peut produire des latences de plusieurs
+secondes vers le Cloud sous charge, même si le minimum observé (environ 101,2 ms) correspond
+aux 1 + 5 + 30 ms de propagation aller et retour dans la topologie configurée. Ce comportement
+est un artefact de l'occupation des liens, pas une prédiction de la latence réelle d'Internet.
+Le simulateur utilise `V2XSim` (`src/yafs_simulation/network.py`), qui ne réserve le lien que
+pendant la transmission et ajoute la propagation au trajet. Le modèle YAFS original reste
+disponible pour comparaison via `LINK_MODEL = "yafs"`.
+
+Les traces brutes sont ignorées par Git. Si elles sont absentes, les résumés doivent être
+régénérés en relançant les expériences ; le fichier traité historique ne permet pas de
+reconstruire des traces manquantes.
