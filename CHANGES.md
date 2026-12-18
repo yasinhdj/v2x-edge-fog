@@ -17,10 +17,10 @@
 - `tests/test_live_sync.py` : test du rattachement initial et d'un handover.
 - `src/metrics/analyze.py`, `src/metrics/aggregate.py`, `analysis/plot_results.py` : metriques par couche, octets et occupation reseau, agregation multi-graines et graphes supplementaires.
 - `results_full/` : campagne snapshot YAFS executee pour 50/200/350/500 vehicules, 4 configurations et graines 1/2/3. Ces donnees sont des sorties d'execution reelles.
-- `results_accident/` : observations geographiques SUMO pour 50 vehicules et les 4 configurations ; elles ne contiennent pas de latences de notification YAFS.
+- `results_accident/<CONFIG>_50/seed_1/` : executions live reelles des quatre configurations ; 48 cibles recues par run et delais par ID de message YAFS.
 
 ## Decisions et limites
 
-- Les campagnes YAFS utilisent les positions aleatoires hors ligne, car elles n'ont pas ete lancees avec l'option `--sumo`.
+- La campagne snapshot utilise des positions aleatoires hors ligne ; aucune campagne SUMO snapshot n'a ete executee.
 - Le mode live a ete valide avec un run YAFS ; la table de routage mobile est utilisee par la selection de chemins.
 - Les delais accident sont mesures par ID de message YAFS et apparies a l'actionneur cible.
