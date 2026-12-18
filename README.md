@@ -52,13 +52,17 @@ python experiments\run_experiments.py --sumo                 # A to D, positions
 python experiments\run_experiments.py --vehicles 50 200      # A to D, random positions
 python analysis\plot_results.py results\processed\sumo\summary.csv
 python demo\sumo_demo.py --config ALL                        # sumo-gui demo
+python experiments\run_experiments.py --vehicles 50 200 350 500 --time 60000 --seeds 1 2 3 --name results_full
+python experiments\run_experiments.py --vehicles 50 --configs A_CLOUD_ONLY --time 60000 --sync live --step-s 0.5
+python experiments\run_experiments.py --scenario accident --vehicles 50 --configs A_CLOUD_ONLY B_EDGE_CLOUD C_FOG_CLOUD D_EDGE_FOG_CLOUD --seeds 1 --accident-time 60 --accident-source Car_12 --radius 300
 ```
 
 ## Parameters and results
 
 Every parameter and the reason for its value: [docs/parameters.md](docs/parameters.md).
-Current results (A to D, 50 to 500 cars, 5 seeds, SUMO positions): `results/processed/sumo/`
-(`summary_agg.csv` and the charts). Re-create them with:
+Legacy SUMO-position results are in `results/processed/sumo/`. The complete campaign produced
+for this branch is `results_full/` (random offline positions, 3 seeds). Re-create the legacy
+SUMO series with:
 
 ```powershell
 python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
@@ -88,6 +92,13 @@ Les valeurs du reseau sont des hypotheses de simulation documentees dans
 [docs/parameters.md](docs/parameters.md) : 802.11p jusqu'a 27 Mbit/s, calcul Edge/Fog/Cloud
 inspire d'EdgeCloudSim, et delais de propagation configures dans `config/topology.yaml`.
 Consulter [CHANGES.md](CHANGES.md) pour les decisions et limites de cette branche.
+
+La campagne versionnee `results_full/` utilise des positions aleatoires hors ligne : 4 flottes,
+4 configurations, 3 graines et 60 000 ms. Les CSV agreges donnent moyenne, ecart-type et IC 95 %.
+Les parametres effectivement configures sont 27 Mbit/s pour le lien vehicule-RSU, 1 Gbit/s sur
+les liens d'infrastructure, 1000/4000/10000 MIPS Edge/Fog/Cloud (classes inspirees d'EdgeCloudSim)
+et 1/5/30 ms de propagation unidirectionnelle vehicule-RSU / RSU-Fog / Fog-Cloud. Les hypotheses
+et limites de ces valeurs sont detaillees dans [docs/parameters.md](docs/parameters.md).
 
 ## Modèle de liens et lecture des résultats
 
