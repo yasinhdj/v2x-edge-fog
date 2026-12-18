@@ -64,7 +64,28 @@ Current results (A to D, 50 to 500 cars, 5 seeds, SUMO positions): `results/proc
 python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
 python experiments\run_sumo_series.py
 python analysis\plot_results.py results\processed\sumo\summary_agg.csv
+python experiments\run_experiments.py --scenario accident --vehicles 50 --configs A_CLOUD_ONLY --accident-time 60 --accident-source v12 --radius 300
 ```
+
+Le mode accident observe les positions TraCI et exporte les cibles geographiques. La
+notification one-shot via YAFS et ses delais par vehicule ne sont pas encore implementes.
+Le mode `--sync live` avance SUMO comme horloge maitre et fait avancer SimPy jusqu'au meme
+instant a chaque pas TraCI ; les changements de RSU les plus proches sont journalises dans
+`handovers.csv` et le routage utilise la table vehicule-RSU courante. Exemple :
+
+```powershell
+python experiments\run_experiments.py --vehicles 50 --configs A_CLOUD_ONLY --time 60000 --sync live --step-s 0.5
+```
+
+Le prototype a ete valide sur 50 vehicules et 60 s (88 handovers observes, pas de 0,5 s).
+Le code encapsule l'initialisation YAFS 3.1 car la methode `Sim.run()` ne permet pas d'intercaler
+des pas TraCI. Les liens precedents restent dans le graphe physique afin que les messages deja
+en vol puissent les utiliser ; la selection de chemin ne propose que le rattachement courant.
+
+Les valeurs du reseau sont des hypotheses de simulation documentees dans
+[docs/parameters.md](docs/parameters.md) : 802.11p jusqu'a 27 Mbit/s, calcul Edge/Fog/Cloud
+inspire d'EdgeCloudSim, et delais de propagation configures dans `config/topology.yaml`.
+Consulter [CHANGES.md](CHANGES.md) pour les decisions et limites de cette branche.
 
 ## Modèle de liens et lecture des résultats
 

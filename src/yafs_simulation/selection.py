@@ -11,10 +11,46 @@ from yafs.selection import Selection
 
 class NearestSelection(Selection):
 
-    def __init__(self):
+    def __init__(self, vehicle_rsu=None):
         self.rr = {}          # compteurs de repartition tournante
         self.cache = {}       # (src, dst) -> chemin
         self.origin = {}      # (app, id du message) -> DES du capteur d'origine
+        self.vehicle_rsu = vehicle_rsu if vehicle_rsu is not None else {}
+
+    def update_vehicle_rsu(self, vehicle_node, rsu_node):
+        """Met a jour l'attachement courant et invalide les chemins calcules."""
+        if self.vehicle_rsu.get(vehicle_node) != rsu_node:
+            self.vehicle_rsu[vehicle_node] = rsu_node
+            self.cache.clear()
+
+    def update_vehicle_rsu_batch(self, assignments):
+        """Applique une serie d'attachements (noeud vehicule -> noeud RSU)."""
+        changed = []
+        for vehicle, rsu in assignments.items():
+            previous = self.vehicle_rsu.get(vehicle)
+            if previous != rsu:
+                self.vehicle_rsu[vehicle] = rsu
+                changed.append((vehicle, previous, rsu))
+        if changed:
+            self.cache.clear()
+        return changed
+
+    def _current_graph(self, sim):
+        """Met a jour les liens radio puis retourne le graphe courant de routage."""
+        physical = sim.topology.G
+        G = physical.copy()
+        for vehicle, rsu in self.vehicle_rsu.items():
+            parents = list(G.neighbors(vehicle))
+            if parents == [rsu]:
+                continue
+            physical_parents = list(physical.neighbors(vehicle))
+            attrs = dict(physical.edges[physical_parents[0], vehicle]) if physical_parents else {}
+            # Conserve tous les liens physiques pour les messages deja en vol.
+            physical.add_edge(rsu, vehicle, **attrs)
+            for parent in parents:
+                G.remove_edge(parent, vehicle)
+            G.add_edge(rsu, vehicle, **attrs)
+        return G.copy()
 
     def _path(self, G, src, dst):
         key = (src, dst)
@@ -24,7 +60,7 @@ class NearestSelection(Selection):
 
     def get_path(self, sim, app_name, message, topology_src, alloc_DES,
                  alloc_module, traffic, from_des):
-        G = sim.topology.G
+        G = self._current_graph(sim)
         DES_dst = alloc_module[app_name][message.dst]
 
         # ---- reponse vers le vehicule d'origine ----

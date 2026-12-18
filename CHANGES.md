@@ -1,0 +1,25 @@
+# Journal des changements
+
+## Etape 0 — audit
+
+- `src/yafs_simulation/selection.py` : retrait du texte de debogage dans l'exception de routage.
+- `requirements.txt` : dependances explicites, alignees sur `pyproject.toml`.
+- `README.md` : explication de l'artefact d'occupation des liens YAFS et de l'absence des traces SUMO historiques.
+- `results/processed/step0-smoke/` : resultats reels du smoke run A / 50 vehicules / graine 1 / 12 000 ms.
+- `results/processed/step0-smoke/` contient aussi les resultats reels d'un run de controle graine 2.
+
+## Etapes en cours
+
+- `src/v2x/accident.py`, `experiments/run_experiments.py` : observation SUMO headless a l'instant de l'accident et selection geographique des cibles. Les champs de traitement et reception sont encore vides ; aucun aller-retour YAFS one-shot n'est mesure.
+- `src/yafs_simulation/selection.py`, `src/integration/live_sync.py` : table mutable vehicule-RSU et journal de changements ; pas encore integres dans une boucle co-simulee SUMO/YAFS.
+- `src/yafs_simulation/runner.py`, `experiments/run_experiments.py` : option `--sync live` et avance successive de SimPy alignee sur SUMO. Prototype reel 50 vehicules / 60 s / pas 0,5 s : 88 handovers journalises.
+- `tests/test_live_sync.py` : test du rattachement initial et d'un handover.
+- `src/metrics/analyze.py`, `src/metrics/aggregate.py`, `analysis/plot_results.py` : metriques par couche, octets et occupation reseau, agregation multi-graines et graphes supplementaires.
+- `results_full/` : campagne snapshot YAFS executee pour 50/200/350/500 vehicules, 4 configurations et graines 1/2/3. Ces donnees sont des sorties d'execution reelles.
+- `results_accident/` : observations geographiques SUMO pour 50 vehicules et les 4 configurations ; elles ne contiennent pas de latences de notification YAFS.
+
+## Decisions et limites
+
+- Les campagnes YAFS utilisent les positions aleatoires hors ligne, car elles n'ont pas ete lancees avec l'option `--sumo`.
+- Le mode live a ete valide avec un run YAFS ; la table de routage mobile est utilisee par la selection de chemins.
+- Aucune moyenne de notification n'est publiee tant que les receptions YAFS par cible ne sont pas tracees.
