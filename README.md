@@ -67,8 +67,10 @@ python analysis\plot_results.py results\processed\sumo\summary_agg.csv
 python experiments\run_experiments.py --scenario accident --vehicles 50 --configs A_CLOUD_ONLY --accident-time 60 --accident-source v12 --radius 300
 ```
 
-Le mode accident observe les positions TraCI et exporte les cibles geographiques. La
-notification one-shot via YAFS et ses delais par vehicule ne sont pas encore implementes.
+Le mode accident injecte une requete Alert one-shot depuis la RSU la plus proche pour chacun
+des vehicules cibles detectes par TraCI. YAFS traite chaque requete et renvoie la reponse vers
+l'actionneur du vehicule. Les resultats par graine comprennent `accident_event.json`,
+`accident_targets.csv`, `accident_delays.csv` et `accident_summary.csv`.
 Le mode `--sync live` avance SUMO comme horloge maitre et fait avancer SimPy jusqu'au meme
 instant a chaque pas TraCI ; les changements de RSU les plus proches sont journalises dans
 `handovers.csv` et le routage utilise la table vehicule-RSU courante. Exemple :
@@ -77,7 +79,7 @@ instant a chaque pas TraCI ; les changements de RSU les plus proches sont journa
 python experiments\run_experiments.py --vehicles 50 --configs A_CLOUD_ONLY --time 60000 --sync live --step-s 0.5
 ```
 
-Le prototype a ete valide sur 50 vehicules et 60 s (88 handovers observes, pas de 0,5 s).
+Le prototype de mobilite a ete valide sur 50 vehicules et 60 s (88 handovers observes, pas de 0,5 s).
 Le code encapsule l'initialisation YAFS 3.1 car la methode `Sim.run()` ne permet pas d'intercaler
 des pas TraCI. Les liens precedents restent dans le graphe physique afin que les messages deja
 en vol puissent les utiliser ; la selection de chemin ne propose que le rattachement courant.

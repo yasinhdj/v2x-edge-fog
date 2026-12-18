@@ -10,7 +10,8 @@
 
 ## Etapes en cours
 
-- `src/v2x/accident.py`, `experiments/run_experiments.py` : observation SUMO headless a l'instant de l'accident et selection geographique des cibles. Les champs de traitement et reception sont encore vides ; aucun aller-retour YAFS one-shot n'est mesure.
+- `src/yafs_simulation/runner.py`, `experiments/run_experiments.py` : scenario accident one-shot, selection TraCI dans le rayon et injection par la RSU la plus proche ; chaque alerte YAFS est reliee a l'actionneur de sa cible.
+- `results_accident/<CONFIG>_50/seed_1/` : executions reelles pour A/B/C/D, 48 cibles notifiees sur 48 dans chaque configuration.
 - `src/yafs_simulation/selection.py`, `src/integration/live_sync.py` : table mutable vehicule-RSU et journal de changements ; pas encore integres dans une boucle co-simulee SUMO/YAFS.
 - `src/yafs_simulation/runner.py`, `experiments/run_experiments.py` : option `--sync live` et avance successive de SimPy alignee sur SUMO. Prototype reel 50 vehicules / 60 s / pas 0,5 s : 88 handovers journalises.
 - `tests/test_live_sync.py` : test du rattachement initial et d'un handover.
@@ -22,4 +23,4 @@
 
 - Les campagnes YAFS utilisent les positions aleatoires hors ligne, car elles n'ont pas ete lancees avec l'option `--sumo`.
 - Le mode live a ete valide avec un run YAFS ; la table de routage mobile est utilisee par la selection de chemins.
-- Aucune moyenne de notification n'est publiee tant que les receptions YAFS par cible ne sont pas tracees.
+- Les delais accident sont mesures par ID de message YAFS et apparies a l'actionneur cible.

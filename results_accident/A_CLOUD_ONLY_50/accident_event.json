@@ -1,0 +1,10 @@
+{
+  "event_id": "accident-v12-60000",
+  "source_vehicle": "v12",
+  "position_x": 298.4,
+  "position_y": 215.41581564259576,
+  "timestamp_s": 60.0,
+  "created_utc": "2026-12-18T00:17:45.465563+00:00",
+  "radius_m": 300.0,
+  "target_count": 48
+}

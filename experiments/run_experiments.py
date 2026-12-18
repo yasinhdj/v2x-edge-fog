@@ -58,11 +58,19 @@ def main(argv=None):
     ap.add_argument("--radius", type=float, default=300.0, help="rayon de notification (m)")
     args = ap.parse_args(argv)
     if args.scenario == "accident":
-        from v2x.accident import observe
+        from yafs_simulation.runner import run_one
+        accident_time_ms = args.accident_time * 1000.0
+        duration_ms = max(args.time, accident_time_ms + 10000.0)
         for cfg in args.configs:
             for n in args.vehicles:
-                target = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results_accident", "%s_%d" % (cfg, n))
-                observe(n, args.accident_time, args.accident_source, args.radius, target)
+                for seed in args.seeds:
+                    target = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results_accident",
+                                          "%s_%d" % (cfg, n), "seed_%d" % seed)
+                    os.makedirs(target, exist_ok=True)
+                    trace = run_one(cfg, n, duration_ms, target, seed=seed, sync="live", step_s=args.step_s,
+                                    accident={"time_s": args.accident_time, "source": args.accident_source,
+                                              "radius_m": args.radius})
+                    print("Accident simule via YAFS : %s" % trace, flush=True)
         return
     if args.sumo and not args.zones_dir:
         args.zones_dir = ROAD_DIR
