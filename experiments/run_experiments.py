@@ -104,6 +104,7 @@ def main(argv=None):
 
     summary = pd.concat(frames)
     summary.to_csv(os.path.join(out, "summary.csv"), index=False)
+    summary.to_csv(os.path.join(out, "summary_full.csv"), index=False)
     aggregate(summary).to_csv(os.path.join(out, "summary_agg.csv"), index=False)
     pd.DataFrame(loads).to_csv(os.path.join(out, "link_load.csv"), index=False)
     print("Resultats ecrits dans", out)
