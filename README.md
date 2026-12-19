@@ -93,8 +93,10 @@ Les valeurs du reseau sont des hypotheses de simulation documentees dans
 inspire d'EdgeCloudSim, et delais de propagation configures dans `config/topology.yaml`.
 Consulter [CHANGES.md](CHANGES.md) pour les decisions et limites de cette branche.
 
-La campagne versionnee `results_full/` utilise des positions aleatoires hors ligne : 4 flottes,
-4 configurations, 3 graines et 60 000 ms. Les CSV agreges donnent moyenne, ecart-type et IC 95 %.
+La campagne versionnee `results_full/` utilise des positions aleatoires hors ligne ;
+`results_full_sumo/` contient la campagne complementaire avec positions SUMO : 4 flottes,
+4 configurations, 3 graines et 60 000 ms dans chaque serie. Les CSV agreges donnent moyenne,
+ecart-type et IC 95 %.
 Les parametres effectivement configures sont 27 Mbit/s pour le lien vehicule-RSU, 1 Gbit/s sur
 les liens d'infrastructure, 1000/4000/10000 MIPS Edge/Fog/Cloud (classes inspirees d'EdgeCloudSim)
 et 1/5/30 ms de propagation unidirectionnelle vehicule-RSU / RSU-Fog / Fog-Cloud. Les hypotheses
