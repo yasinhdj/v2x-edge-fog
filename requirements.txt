@@ -1,0 +1,9 @@
+yafs @ git+https://github.com/acsicuib/YAFS.git@98425c10109a2098cd07eb2a3d6b48c2110d4baa
+eclipse-sumo==1.29.0
+traci==1.29.0
+sumolib==1.29.0
+pyyaml>=6
+pandas>=2
+numpy>=1.26
+matplotlib>=3.8
+networkx>=3

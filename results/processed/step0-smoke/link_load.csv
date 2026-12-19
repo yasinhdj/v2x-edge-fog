@@ -1,0 +1,2 @@
+config,vehicles,seed,cloud>fog_mean_mbps,cloud>fog_max_mbps,fog>cloud_mean_mbps,fog>cloud_max_mbps,fog>rsu_mean_mbps,fog>rsu_max_mbps,rsu>fog_mean_mbps,rsu>fog_max_mbps,rsu>vehicle_mean_mbps,rsu>vehicle_max_mbps,vehicle>rsu_mean_mbps,vehicle>rsu_max_mbps
+A_CLOUD_ONLY,50,1,11.222133333333334,12.576933333333335,3.1751666666666667,3.3876666666666666,1.6028761904761903,4.187866666666666,0.45361904761904764,1.115,0.44880533333333333,1.6902666666666668,0.12754666666666667,0.2896666666666667
