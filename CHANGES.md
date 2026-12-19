@@ -7,6 +7,7 @@
 - `README.md` : explication de l'artefact d'occupation des liens YAFS et de l'absence des traces SUMO historiques.
 - `results/processed/step0-smoke/` : resultats reels du smoke run A / 50 vehicules / graine 1 / 12 000 ms.
 - `results/processed/step0-smoke/` contient aussi les resultats reels d'un run de controle graine 2.
+- `results/processed/sumo/` : resume historique regenere depuis les 48 traces SUMO completes (144 lignes detaillees, 48 lignes agregees) ; graphiques actualises.
 
 ## Etapes en cours
 
