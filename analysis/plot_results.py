@@ -27,10 +27,6 @@ charts = [
     ("success_rate", "Part des requetes dans l'echeance", "taux_succes.png", False),
     ("pdr", "PDR (reponses recues / requetes)", "pdr.png", False),
     ("cpu_util", "Charge CPU du service", "charge_cpu.png", False),
-    ("throughput_rps", "Messages traites par seconde", "debit_messages.png", False),
-    ("cpu_rsu_util", "Utilisation CPU RSU", "cpu_rsu.png", False),
-    ("cpu_fog_util", "Utilisation CPU Fog", "cpu_fog.png", False),
-    ("cpu_cloud_util", "Utilisation CPU Cloud", "cpu_cloud.png", False),
 ]
 for metric, title, fname, logy in charts:
     if metric + "_mean" not in df:
@@ -47,7 +43,7 @@ for metric, title, fname, logy in charts:
         ax.set_title(app); ax.set_xlabel("Nombre de vehicules"); ax.set_ylabel(title)
         if logy:
             ax.set_yscale("log")
-        elif metric in ("success_rate", "pdr", "cpu_util", "cpu_rsu_util", "cpu_fog_util", "cpu_cloud_util"):
+        elif metric in ("success_rate", "pdr", "cpu_util"):
             ax.set_ylim(-0.03, 1.05)
         ax.grid(alpha=.3)
     axes[0].legend(fontsize=8)

@@ -5,15 +5,17 @@ seeds: [1, 2, 3, 4, 5]             # one run per seed (was [1])
 measurement:                       # only requests sent in [warmup, duration - drain] are counted
   warmup_ms: 5000                  # empty system at t = 0
   drain_ms: 5000                   # = largest deadline: late requests still get the chance to return
-architectures: [A_CLOUD_ONLY, B_EDGE_CLOUD, C_FOG_CLOUD, D_EDGE_FOG_CLOUD]
+architectures: [A_CLOUD_ONLY, B_EDGE_CLOUD, C_FOG_CLOUD, D_EDGE_FOG_CLOUD, E_ADAPTIVE]
 
 sumo:
   num_zones: 14          # road zones = RSUs
   zone_length_m: 200
   export_spread_s: 200   # departures spread over the road crossing time
 
-# Accident scenario (not implemented yet, used by the accident branch)
+# Accident scenario : accident PHYSIQUE dans SUMO (vehicule arrete) + alertes V2X.
+# Utilise par : python experiments/run_experiments.py --scenario accident
 accident:
-  crash_time_s: 60
-  vehicle: Car_12
-  radius_m: 300
+  crash_time_s: 60        # instant de l'accident (s)
+  vehicle: v12            # vehicule percute (ID SUMO)
+  radius_m: 300           # rayon de notification (m)
+  aftermath_s: 90         # duree simulee apres l'accident (bouchon, alertes, handovers)

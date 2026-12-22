@@ -1,64 +1,99 @@
-"""Lecture de mobilite TraCI et production du journal des changements de RSU."""
+"""Synchronisation SUMO -> YAFS en mode live : rattachement des vehicules a la
+RSU la plus proche (handovers) + journalisation.
+
+Le HandoverTracker observe les positions TraCI a chaque pas, calcule la zone
+(= RSU Edge) de chaque vehicule au sens de la distance euclidienne aux 14 RSU
+de la grille ville (scenarios/road/city_geometry.json) et :
+  - met a jour la table de routage du selecteur YAFS (update_vehicle_rsu_batch),
+    qui reconstruit le graphe de routage (lien radio vehicule -> RSU courant) ;
+  - journalise chaque rattachement et chaque handover dans handovers.csv :
+
+        t_s,vehicle,old_rsu,new_rsu,handovers_total
+
+    old_rsu est vide au premier rattachement d'un vehicule ;
+    handovers_total cumule les handovers reels (rattachements initiaux exclus),
+    toutes les lignes d'un meme pas portent le total final du pas.
+
+Retour de update() : [(noeud_vehicule, ancienne_rsu | None, nouvelle_rsu)] —
+le rattachement initial porte ancienne = None (filtre par l'observer).
+"""
 import csv
-import math
+import json
 import os
 
+from common.paths import ROOT
 from yafs_simulation.topology import FIRST_VEHICLE_ID, RSU_IDS
+
+GEOMETRY_PATH = os.path.join(ROOT, "scenarios", "road", "city_geometry.json")
+
+
+def _rsu_positions():
+    """Positions (x, y) SUMO des 14 RSU, indicees par zone (ordre de RSU_IDS)."""
+    with open(GEOMETRY_PATH, encoding="utf-8") as f:
+        geo = json.load(f)
+    by_node = {r["node"]: (float(r["x"]), float(r["y"])) for r in geo["rsu"]}
+    return [by_node[n] for n in RSU_IDS]
 
 
 class HandoverTracker:
-    """Convertit les routes SUMO en affectations de noeuds YAFS et journalise les handovers."""
+    """Suit les rattachements vehicule -> RSU et alimente le selecteur YAFS."""
 
-    def __init__(self, selector, num_vehicles, csv_path, rsu_positions=None):
+    def __init__(self, selector, num_vehicles, handover_csv):
         self.selector = selector
         self.num_vehicles = num_vehicles
-        self.csv_path = csv_path
-        self.current = {}
-        self.rsu_positions = rsu_positions
-        os.makedirs(os.path.dirname(os.path.abspath(csv_path)), exist_ok=True)
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerow(["t_s", "vehicle", "old_rsu", "new_rsu", "handovers_total"])
+        self.rsu_positions = _rsu_positions()
+        self.current = {}          # noeud vehicule -> noeud RSU courant
+        self.total_handovers = 0   # cumul des handovers reels
+        self._f = open(handover_csv, "w", newline="", encoding="utf-8")
+        self._w = csv.writer(self._f)
+        self._w.writerow(["t_s", "vehicle", "old_rsu", "new_rsu", "handovers_total"])
 
-    def update(self, traci, time_s):
-        if self.rsu_positions is None:
-            from mobility import sumo_network
-            n = sumo_network.CITY_N
-            corners = {}
-            for i in range(n):
-                for j in range(n):
-                    if (i, j) == sumo_network.CITY_CENTER:
-                        points = [traci.junction.getPosition("c%d" % k)
-                                  for k in range(sumo_network.RING_NODES)]
-                        corners[(i, j)] = (sum(p[0] for p in points) / len(points),
-                                           sum(p[1] for p in points) / len(points))
-                    else:
-                        corners[(i, j)] = tuple(traci.junction.getPosition("g%d_%d" % (i, j)))
-            skip = {(0, 0), (n - 2, n - 2)}
-            self.rsu_positions = []
-            for i in range(n - 1):
-                for j in range(n - 1):
-                    if (i, j) not in skip:
-                        x0, y0 = corners[(i, j)]
-                        x1, y1 = corners[(i + 1, j + 1)]
-                        self.rsu_positions.append(((x0 + x1) / 2, (y0 + y1) / 2))
+    # ------------------------------------------------------------ zone
+    def _zone_of(self, x, y):
+        """Indice (0..13) de la RSU la plus proche (distance euclidienne)."""
+        best, best_d = 0, None
+        for i, (rx, ry) in enumerate(self.rsu_positions):
+            d = (x - rx) ** 2 + (y - ry) ** 2
+            if best_d is None or d < best_d:
+                best, best_d = i, d
+        return best
+
+    # ------------------------------------------------------------ un pas SUMO
+    def update(self, traci, t_s):
+        """Rapproche les attachements des positions reelles ; retourne les
+        changements (noeud_vehicule, ancienne | None, nouvelle)."""
         assignments = {}
+        changes = []
+        seen = set()
         for name in traci.vehicle.getIDList():
             if not name.startswith("v") or not name[1:].isdigit():
                 continue
             idx = int(name[1:])
             if idx >= self.num_vehicles:
                 continue
+            node = FIRST_VEHICLE_ID + idx
+            seen.add(node)
             x, y = traci.vehicle.getPosition(name)
-            zone = min(range(len(self.rsu_positions)),
-                       key=lambda i: math.hypot(x - self.rsu_positions[i][0], y - self.rsu_positions[i][1]))
-            assignments[FIRST_VEHICLE_ID + idx] = RSU_IDS[zone]
-        changes = self.selector.update_vehicle_rsu_batch(assignments)
-        # Le premier rattachement est une initialisation, pas un handover.
-        total = getattr(self, "handovers", 0) + sum(old is not None for _, old, _ in changes)
-        self.handovers = total
-        with open(self.csv_path, "a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            for vehicle, old, new in changes:
-                writer.writerow([time_s, vehicle, "" if old is None else old, new, total])
-        self.current.update(assignments)
+            rsu = RSU_IDS[self._zone_of(x, y)]
+            if self.current.get(node) != rsu:
+                changes.append((node, self.current.get(node), rsu))
+                assignments[node] = rsu
+                self.current[node] = rsu
+        # departs : le vehicule quitte le reseau -> reattachement a son retour
+        for node in [n for n in self.current if n not in seen]:
+            del self.current[node]
+
+        if changes:
+            self.total_handovers += sum(1 for _, old, _ in changes if old is not None)
+            for node, old, rsu in sorted(changes):
+                self._w.writerow([round(t_s, 2), node,
+                                   "" if old is None else old, rsu,
+                                   self.total_handovers])
+            self._f.flush()
+            if assignments:
+                self.selector.update_vehicle_rsu_batch(assignments)
         return changes
+
+    def close(self):
+        if not self._f.closed:
+            self._f.close()

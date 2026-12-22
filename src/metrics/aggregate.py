@@ -5,6 +5,14 @@ import pandas as pd
 # quantile 0.975 de la loi de Student pour n-1 degres de liberte (n = 2..10)
 _T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
 
+
+def _ci95(series):
+    """Demi-largeur de l'IC 95 % (Student) d'une serie de valeurs par graine."""
+    v = series.dropna()
+    if len(v) < 2:
+        return np.nan
+    return _T975.get(len(v) - 1, 1.96) * v.std(ddof=1) / np.sqrt(len(v))
+
 METRICS = ["sent", "completed", "pdr", "success_rate", "throughput_rps", "mean_ms", "p50_ms",
            "p95_ms", "uplink_ms", "compute_queue_ms", "downlink_ms", "cpu_util",
            "service_ms_mean", "service_rsu_ms_mean", "service_fog_ms_mean", "service_cloud_ms_mean",

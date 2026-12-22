@@ -101,8 +101,15 @@ def summarize(csv_path, num_vehicles, sim_time_ms, warmup_ms=None, drain_ms=None
         c = comp[comp["app"] == app]
         # La fenetre de mesure exclut explicitement warmup et drainage.
         expected = num_vehicles * window_s * 1000.0 / PERIOD_MS[app]
-        tier = tier_of(int(c["TOPO.dst"].iloc[0])) if len(c) else "?"
-        capacity = sim_time_ms * len(TIER_NODES.get(tier, [])) * REPLICAS.get(tier, 1)
+        # couche(s) ayant reellement traite l'application : "adaptive" si E a
+        # deborde d'une couche vers une autre (ex. Alert rsu -> fog)
+        tiers_used = sorted({tier_of(int(n)) for n in c["TOPO.dst"].unique()}) if len(c) else []
+        tier = tiers_used[0] if len(tiers_used) == 1 else ("adaptive" if tiers_used else "?")
+        if tier == "adaptive":
+            used = {t for t in tiers_used if t in TIER_NODES}
+            capacity = sim_time_ms * sum(len(TIER_NODES[t]) * REPLICAS.get(t, 1) for t in used)
+        else:
+            capacity = sim_time_ms * len(TIER_NODES.get(tier, [])) * REPLICAS.get(tier, 1)
         tier_cpu = {}
         for layer, nodes in TIER_NODES.items():
             layer_comp = c[c["TOPO.dst"].isin(nodes)]

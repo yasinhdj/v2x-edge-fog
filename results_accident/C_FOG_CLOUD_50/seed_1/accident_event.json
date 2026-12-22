@@ -7,6 +7,10 @@
   "gateway_rsu": 12,
   "radius_m": 300.0,
   "target_count": 48,
+  "physical": true,
+  "crashed_vehicles": [
+    "v12"
+  ],
   "injected_messages": [
     {
       "id": 7797,

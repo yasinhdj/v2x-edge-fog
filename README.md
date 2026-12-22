@@ -1,119 +1,116 @@
-# V2X Edge / Fog / Cloud simulation (YAFS + SUMO)
+# V2X Edge / Fog / Cloud — simulation SUMO + YAFS et tableau de bord temps réel
 
-Course project, Sujet 7 "Simulation de véhicules connectés (V2X) avec Edge/Fog".
-Question: when a connected car needs something computed quickly, where should it run:
-on the roadside unit (Edge), on a district server (Fog) or in a distant data centre (Cloud)?
+Projet du module « Réseaux V2X, Edge et Fog Computing » (sujet 7 — simulation
+de véhicules connectés). Question directrice : quand une voiture connectée a
+besoin d'un calcul, où l'exécuter — sur le RSU en bord de route (Edge), sur le
+serveur de quartier (Fog) ou dans le datacenter distant (Cloud) ?
 
-- **SUMO** simulates the roads and the cars (where each car is).
-- **TraCI** lets Python drive SUMO step by step.
-- **YAFS** simulates the computing nodes, links and messages (how long each request takes).
+- **SUMO** simule la ville et les voitures (où est chaque véhicule, à quelle vitesse) ;
+- **TraCI** pilote SUMO pas à pas depuis Python (accident physique, positions) ;
+- **YAFS 3.1** simule les nœuds de calcul, les liens et les messages (combien de
+  temps prend chaque requête) ;
+- l'architecture **E adaptative** choisit, requête par requête, l'instance au
+  délai total estimé minimal (propagation + attente de file + service).
 
-## Layout
+Résultats clés (campagnes réelles incluses dans l'image) : à 350 véhicules,
+les architectures Fog (C, D) saturent (~3 s de latence, 0 % de succès) alors
+que **E reste à ~86 ms avec ~100 % de succès** ; sur le scénario d'accident,
+**E alerte les 48 véhicules ciblés en 38,0 ms ± 7,5** contre 73,5 ms pour le
+Cloud seul.
 
-| Folder | Holds |
+---
+
+## Démarrage express — une seule commande Docker
+
+```bash
+docker compose up --build
+```
+
+Puis ouvrir **http://localhost:3000**.
+
+Équivalent sans `docker compose` :
+
+```bash
+docker build -t v2x-edge-fog .
+docker run --rm -p 3000:3000 v2x-edge-fog
+```
+
+L'image contient tout : le backend FastAPI (API REST + WebSocket), le
+tableau de bord Next.js pré-construit, le simulateur SUMO (paquet pip, mode
+headless), le réseau routier, ainsi que les résultats des deux campagnes
+(100 runs générale + 25 runs accident) — rien d'autre à installer.
+
+| Page | Contenu |
 |---|---|
-| `config/` | All parameters: `topology.yaml` (tiers, speeds, links), `apps.yaml` (Alert, Traffic, HDMap), `architectures.yaml` (A to D), `simulation.yaml` (duration, fleet sizes, seeds, accident) |
-| `scenarios/road/` | SUMO network, routes and `.sumocfg`; `zones_N.json` (car to RSU, exported from SUMO) |
-| `src/common/` | Repository paths and the YAML loader |
-| `src/mobility/` | SUMO network generation (`sumo_network.py`), TraCI helpers (`traci_utils.py`), zone export (`export_zones.py`) |
-| `src/yafs_simulation/` | YAFS topology, apps, placement, routing (selection), architectures, `runner.py` (one run) |
-| `src/integration/` | SUMO-YAFS co-simulation loop (to do) |
-| `src/v2x/` | Accident scenario logic (to do) |
-| `src/metrics/` | Trace analysis (`analyze.py`) |
-| `experiments/` | Entry points: `run_experiments.py`, `run_sumo_series.py`, `reanalyze.py` |
-| `analysis/` | Charts for the slides (`plot_results.py`) |
-| `demo/` | `sumo_demo.py`, the sumo-gui show |
-| `tests/` | `test_small.py`, a 5-car smoke test |
-| `results/raw/` | YAFS traces (not in git) |
-| `results/processed/` | Summaries and charts, one folder per series |
+| **Télémétrie** | Plan de ville animé (bâtiments, rond-point, trafic par segment), mode **rejeu** (une run accident enregistrée, vitesse ×1 à ×16) et mode **live** (vraie co-simulation SUMO + YAFS cadencée temps réel, flotte et instant de l'accident au choix) ; KPI roulants par application, journal des handovers/alertes |
+| **Comparaison** | Campagne générale (5 architectures × 4 flottes × 5 graines, IC 95 %, 7 métriques) et scénario d'accident (barres + détail par véhicule + tableau), verdict |
+| **Architectures** | Placement A-E couche par couche, principe du routage adaptatif E, chiffres clés |
 
-## Setup (Windows, PowerShell)
+API : `http://localhost:3000/api/health`, `/api/meta`, `/api/campaign`,
+`/api/accident`, `/api/status` ; WebSocket `ws://localhost:3000/ws?mode=replay|live&...`.
 
-Needs Python 3.12 or newer and Git.
+> Le mode **live** exécute la co-simulation dans le conteneur (SUMO + YAFS,
+> 1 s simulée = 1 s réelle) : une run de 120 s dure ~2 min d'horloge murale,
+> une seule à la fois.
 
-```powershell
-cd path\to\v2x-edge-fog
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e .
-python tests\test_small.py
+## Arborescence
+
+| Dossier | Contenu |
+|---|---|
+| `src/api/` | Serveur FastAPI : REST (résultats, métadonnées), WebSocket (rejeu + live), service du tableau de bord |
+| `src/yafs_simulation/` | Topologie (Cloud-2 Fog-14 RSU-N véhicules), applications, placement, routage `NearestSelection` (A-D) et `AdaptiveSelection` (E), `runner.py` (une run, boucle co-simulée, accident) |
+| `src/integration/` | `live_sync.py` : rattachement véhicule → RSU la plus proche, handovers, journal CSV |
+| `src/mobility/` | Génération du réseau SUMO (ville 5×5 + rond-point, variantes par graine), utilitaires TraCI, export des zones |
+| `src/metrics/`, `experiments/`, `analysis/` | Analyse des traces, campagnes (`run_experiments.py`, `run_sumo_series.py`), graphiques |
+| `config/` | `topology.yaml`, `apps.yaml` (Alert 20 ms, Traffic 500 ms, HDMap 5 s), `architectures.yaml`, `simulation.yaml` |
+| `scenarios/road/` | Réseau SUMO, routes, `.sumocfg`, zones par flotte |
+| `results/processed/` | Résumés et graphiques de la campagne générale (100 runs) |
+| `results_accident/` | 25 runs accident (5 architectures × 5 graines) : positions, handovers, délais de notification |
+| `v2x-dashboard/` | Source Next.js (`src/`) + export pré-construit (`out/`) servi par l'API |
+| `vendor/` | Roue YAFS 3.1.0 figée (absente de PyPI — branche YAFS3.1, commit 98425c1) |
+| `tests/` | `test_small.py` (smoke test), `test_live_sync.py` (rattachement + handover) |
+
+## Installation manuelle (sans Docker)
+
+Python 3.12+ requis.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements.txt vendor/yafs-3.1.0-py3-none-any.whl
+PYTHONPATH=src python -m api --host 0.0.0.0 --port 3000   # http://localhost:3000
 ```
 
-`pip install -e .` installs YAFS (pinned commit), SUMO 1.29 (`sumo`, `sumo-gui`, `netconvert`),
-TraCI and the rest, and makes the `src/` packages importable from anywhere.
+(`pip install -e .` fonctionne aussi : il installe la dépendance `yafs`
+depuis le commit GitHub épinglé ; la roue vendue dans `vendor/` est identique
+et évite le clonage.)
 
-## Common commands
+Le tableau de bord est servi pré-construit (`v2x-dashboard/out/`). Pour
+modifier l'interface et la reconstruire : Node 18+,
 
-```powershell
-python tests\test_small.py                                   # smoke test
-python -m mobility.export_zones --vehicles 50 200 350 500 --at 202   # SUMO -> scenarios\road\zones_N.json
-python experiments\run_experiments.py --sumo                 # A to D, positions from SUMO
-python experiments\run_experiments.py --vehicles 50 200      # A to D, random positions
-python analysis\plot_results.py results\processed\sumo\summary.csv
-python demo\sumo_demo.py --config ALL                        # sumo-gui demo
-python experiments\run_experiments.py --vehicles 50 200 350 500 --time 60000 --seeds 1 2 3 --name results_full
-python experiments\run_experiments.py --vehicles 50 --configs A_CLOUD_ONLY --time 60000 --sync live --step-s 0.5
-python experiments\run_experiments.py --scenario accident --vehicles 50 --configs A_CLOUD_ONLY B_EDGE_CLOUD C_FOG_CLOUD D_EDGE_FOG_CLOUD --seeds 1 --accident-time 60 --accident-source Car_12 --radius 300
+```bash
+cd v2x-dashboard
+npm install
+NEXT_EXPORT=1 npm run build        # régénère v2x-dashboard/out/
 ```
 
-## Parameters and results
+## Commandes usuelles (hors Docker, venv activé)
 
-Every parameter and the reason for its value: [docs/parameters.md](docs/parameters.md).
-Legacy SUMO-position results are in `results/processed/sumo/`. The complete campaign produced
-for this branch is `results_full/` (random offline positions, 3 seeds). Re-create the legacy
-SUMO series with:
-
-```powershell
-python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
-python experiments\run_sumo_series.py
-python analysis\plot_results.py results\processed\sumo\summary_agg.csv
-python experiments\run_experiments.py --scenario accident --vehicles 50 --configs A_CLOUD_ONLY --accident-time 60 --accident-source v12 --radius 300
+```bash
+PYTHONPATH=src python tests/test_small.py                        # smoke test (5 voitures)
+PYTHONPATH=src python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
+PYTHONPATH=src python experiments/run_experiments.py --sumo       # campagne A-D (positions SUMO)
+PYTHONPATH=src python experiments/run_experiments.py --scenario accident   # 25 runs accident
+PYTHONPATH=src python experiments/reanalyze.py                   # réagrège les résultats
+PYTHONPATH=src python analysis/plot_results.py results/processed/sumo/summary_agg.csv
+PYTHONPATH=src python demo/sumo_demo.py --config ALL            # démo sumo-gui
 ```
 
-Le mode accident injecte une requete Alert one-shot depuis la RSU la plus proche pour chacun
-des vehicules cibles detectes par TraCI. YAFS traite chaque requete et renvoie la reponse vers
-l'actionneur du vehicule. Les resultats par graine comprennent `accident_event.json`,
-`accident_targets.csv`, `accident_delays.csv` et `accident_summary.csv`.
-Le mode `--sync live` avance SUMO comme horloge maitre et fait avancer SimPy jusqu'au meme
-instant a chaque pas TraCI ; les changements de RSU les plus proches sont journalises dans
-`handovers.csv` et le routage utilise la table vehicule-RSU courante. Exemple :
+Tous les paramètres et leur justification : [docs/parameters.md](docs/parameters.md).
+Journal détaillé des étapes : [CHANGES.md](CHANGES.md).
 
-```powershell
-python experiments\run_experiments.py --vehicles 50 --configs A_CLOUD_ONLY --time 60000 --sync live --step-s 0.5
-```
+## Notes
 
-Le prototype de mobilite a ete valide sur 50 vehicules et 60 s (88 handovers observes, pas de 0,5 s).
-Le code encapsule l'initialisation YAFS 3.1 car la methode `Sim.run()` ne permet pas d'intercaler
-des pas TraCI. Les liens precedents restent dans le graphe physique afin que les messages deja
-en vol puissent les utiliser ; la selection de chemin ne propose que le rattachement courant.
-
-Les valeurs du reseau sont des hypotheses de simulation documentees dans
-[docs/parameters.md](docs/parameters.md) : 802.11p jusqu'a 27 Mbit/s, calcul Edge/Fog/Cloud
-inspire d'EdgeCloudSim, et delais de propagation configures dans `config/topology.yaml`.
-Consulter [CHANGES.md](CHANGES.md) pour les decisions et limites de cette branche.
-
-La campagne versionnee `results_full/` utilise des positions aleatoires hors ligne ;
-`results_full_sumo/` contient la campagne complementaire avec positions SUMO : 4 flottes,
-4 configurations, 3 graines et 60 000 ms dans chaque serie. Les CSV agreges donnent moyenne,
-ecart-type et IC 95 %.
-Les parametres effectivement configures sont 27 Mbit/s pour le lien vehicule-RSU, 1 Gbit/s sur
-les liens d'infrastructure, 1000/4000/10000 MIPS Edge/Fog/Cloud (classes inspirees d'EdgeCloudSim)
-et 1/5/30 ms de propagation unidirectionnelle vehicule-RSU / RSU-Fog / Fog-Cloud. Les hypotheses
-et limites de ces valeurs sont detaillees dans [docs/parameters.md](docs/parameters.md).
-
-## Modèle de liens et lecture des résultats
-
-Le temps de propagation est un délai fixe ajouté à chaque message. Dans le modèle réseau
-YAFS 3.1 d'origine, le lien reste toutefois occupé pendant transmission **et** propagation.
-Cela sérialise artificiellement les messages et peut produire des latences de plusieurs
-secondes vers le Cloud sous charge, même si le minimum observé (environ 101,2 ms) correspond
-aux 1 + 5 + 30 ms de propagation aller et retour dans la topologie configurée. Ce comportement
-est un artefact de l'occupation des liens, pas une prédiction de la latence réelle d'Internet.
-Le simulateur utilise `V2XSim` (`src/yafs_simulation/network.py`), qui ne réserve le lien que
-pendant la transmission et ajoute la propagation au trajet. Le modèle YAFS original reste
-disponible pour comparaison via `LINK_MODEL = "yafs"`.
-
-Les traces brutes sont ignorées par Git. Si elles sont absentes, les résumés doivent être
-régénérés en relançant les expériences ; le fichier traité historique ne permet pas de
-reconstruire des traces manquantes.
+- `sumo-data` doit rester en **1.29.0 exactement** (1.29.0.1 embarque une
+  libFOX incompatible : `sumo` refuse de démarrer → « Could not connect »).
+- Le mode live écrit ses traces dans `results/raw/live/` (montage anonyme ou
+  volume Docker pour les conserver).
