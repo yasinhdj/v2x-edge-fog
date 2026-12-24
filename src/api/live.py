@@ -1,6 +1,7 @@
 """Mode LIVE : lance une vraie co-simulation SUMO + YAFS dans un thread et
 diffuse les frames (positions, handovers, accident physique, notifications,
 KPI rouleurs lus dans la trace YAFS au fur et a mesure)."""
+import math
 import os
 import threading
 
@@ -48,6 +49,8 @@ class _LiveObserver(RunObserver):
         self.out_dir = out_dir
         self.tail = _TailReader(os.path.join(out_dir, "sim_trace.csv"))
         self.accident_time_ms = None
+        self.accident = None          # zone d'alerte : {x, y, radius}
+        self.reference_ms = {}        # nom SUMO -> instant de reference du delai (ms)
         self.injected = {}          # id du message alerte -> noeud vehicule cible
         self.waiting = {}           # (noeud vehicule, time_out arrondi) -> id
         self.notified_buffer = []   # notifications de ce pas : [(vehicule, delai_ms)]
@@ -90,9 +93,14 @@ class _LiveObserver(RunObserver):
                     key = (round(float(r["time_emit"]), 3), int(r["TOPO.dst"]))
                     if key in self.waiting:
                         node = key[1]
-                        delay = float(r["time_reception"]) - self.accident_time_ms
-                        self.notified_buffer.append(
-                            ("v%d" % (node - 17), round(delay, 1)))
+                        # delai = reception - instant de REFERENCE : l'entree dans
+                        # le cercle pour les vehicules entrés apres l'accident,
+                        # l'instant de l'accident pour ceux deja dans la zone (meme
+                        # definition que runner._zone_entry_instants)
+                        name = "v%d" % (node - 17)
+                        ref_ms = self.reference_ms.get(name, self.accident_time_ms)
+                        delay = float(r["time_reception"]) - ref_ms
+                        self.notified_buffer.append((name, round(delay, 1)))
                         self.waiting.pop(key, None)
             # KPI roulants : toutes les reponses recues
             resp = df[df["type"] == "SINK_M"]
@@ -105,6 +113,14 @@ class _LiveObserver(RunObserver):
             pass
 
     def on_step(self, t_s, vehicles, attachments, handovers=None):
+        # instants d'ENTREE dans le cercle de notification (apres l'accident) :
+        # premier pas ou chaque vehicule est dans le rayon — reference du delai
+        # de notification pour les entrants tardifs (meme regle que les campagnes)
+        if self.accident is not None:
+            ax, ay, radius = self.accident["x"], self.accident["y"], self.accident["radius"]
+            for name, x, y, _speed in vehicles:
+                if name not in self.reference_ms and math.hypot(x - ax, y - ay) <= radius:
+                    self.reference_ms[name] = t_s * 1000.0
         now_ms = t_s * 1000.0
         self._update_stats(now_ms)
         frame = {"event": "frame", "mode": "live", "config": self.config, "seed": self.seed,
@@ -122,7 +138,16 @@ class _LiveObserver(RunObserver):
         self.hub.put(frame)
 
     def on_accident(self, event):
-        self.accident_time_ms = float(event.get("timestamp_s", 60.0)) * 1000.0
+        t_acc = float(event.get("timestamp_s", 60.0))
+        self.accident_time_ms = t_acc * 1000.0
+        self.accident = {"x": event.get("position_x"), "y": event.get("position_y"),
+                         "radius": float(event.get("radius_m", 300.0))}
+        # vehicules presents dans le cercle a l'instant de l'accident (cycle 0) :
+        # leur reference de delai est l'instant de l'accident lui-meme
+        broadcasts = event.get("broadcasts") or []
+        if broadcasts:
+            for name in broadcasts[0].get("new_targets", []):
+                self.reference_ms[name] = self.accident_time_ms
         self.injected = {int(item["id"]): int(item["vehicle_node"])
                          for item in event.get("injected_messages", [])}
         frame = {"event": "frame", "mode": "live", "config": self.config, "seed": self.seed,
@@ -131,6 +156,16 @@ class _LiveObserver(RunObserver):
                      "source": event.get("source_vehicle"), "gateway_rsu": event.get("gateway_rsu"),
                      "radius_m": event.get("radius_m"), "targets": event.get("target_count")}}
         self.hub.put(frame)
+
+    def on_broadcast(self, t_s, cycle, new_messages):
+        """Re-diffusion periodique de l'alerte (toutes les 3 s) : les vehicules
+        entrés dans la zone depuis la diffusion precedente sont alertes."""
+        clean = {int(mid): int(node) for mid, node in new_messages.items()}
+        self.injected.update(clean)
+        self.hub.put({"event": "frame", "mode": "live", "config": self.config,
+                      "seed": self.seed, "t": round(t_s, 2),
+                      "broadcast": {"cycle": cycle, "new": len(clean),
+                                    "total": len(self.injected)}})
 
     def on_done(self, out_dir):
         # fin de flux (les notifications ont deja ete diffusees au fil de l'eau)
@@ -141,7 +176,7 @@ class LiveRunner:
     """Lance run_one() en mode live dans un thread et alimente un FrameHub."""
 
     def __init__(self, hub, config, vehicles, seed, accident_time, source, radius,
-                 duration_ms, route_seed=None):
+                 duration_ms, route_seed=None, broadcast_period_s=3.0):
         self.hub = hub
         self.config = config
         self.vehicles = vehicles
@@ -150,6 +185,7 @@ class LiveRunner:
         self.source = source
         self.radius = radius
         self.duration_ms = duration_ms
+        self.broadcast_period_s = broadcast_period_s
         self.route_seed = route_seed if route_seed is not None else seed
         self.thread = None
         self.out_dir = None
@@ -163,7 +199,8 @@ class LiveRunner:
         accident = None
         if self.accident_time and self.accident_time > 0:
             accident = {"time_s": float(self.accident_time), "source": self.source,
-                         "radius_m": float(self.radius)}
+                        "radius_m": float(self.radius),
+                        "broadcast_period_s": float(self.broadcast_period_s)}
 
         def _work():
             self.hub.finished = False

@@ -15,8 +15,18 @@ serveur de quartier (Fog) ou dans le datacenter distant (Cloud) ?
 Résultats clés (campagnes réelles incluses dans l'image) : à 350 véhicules,
 les architectures Fog (C, D) saturent (~3 s de latence, 0 % de succès) alors
 que **E reste à ~86 ms avec ~100 % de succès** ; sur le scénario d'accident,
-**E alerte les 48 véhicules ciblés en 38,0 ms ± 7,5** contre 73,5 ms pour le
-Cloud seul.
+l'alerte est **diffusée à l'accident puis re-diffusée toutes les 3 s** — les
+véhicules du rayon de 300 m reçoivent l'alerte en ~39 ms (E, 50 véhicules)
+et **ceux qui entrent dans la zone après l'accident la reçoivent à la
+diffusion suivante (~60 ms après leur détection), une seule fois chacun**.
+
+Deux flottes sont pré-calculées pour le scénario d'accident : **50 et 200
+véhicules** (5 architectures × 5 graines chacune) ; le tableau de bord permet
+de basculer d'une flotte à l'autre (boutons de la page Comparaison, sélecteurs
+de la page Télémétrie). Le **délai de notification** est mesuré depuis
+l'instant d'**entrée du véhicule dans le cercle de 300 m** — instant de
+l'accident pour les véhicules qui s'y trouvaient déjà — jusqu'à la réception
+de l'alerte (colonne `reference_s` de `accident_delays.csv`).
 
 ---
 
@@ -37,17 +47,18 @@ docker run --rm -p 3000:3000 v2x-edge-fog
 
 L'image contient tout : le backend FastAPI (API REST + WebSocket), le
 tableau de bord Next.js pré-construit, le simulateur SUMO (paquet pip, mode
-headless), le réseau routier, ainsi que les résultats des deux campagnes
-(100 runs générale + 25 runs accident) — rien d'autre à installer.
+headless), le réseau routier, ainsi que les résultats des campagnes
+(100 runs générale + 50 runs accident sur deux flottes) — rien d'autre à installer.
 
 | Page | Contenu |
 |---|---|
-| **Télémétrie** | Plan de ville animé (bâtiments, rond-point, trafic par segment), mode **rejeu** (une run accident enregistrée, vitesse ×1 à ×16) et mode **live** (vraie co-simulation SUMO + YAFS cadencée temps réel, flotte et instant de l'accident au choix) ; KPI roulants par application, journal des handovers/alertes |
-| **Comparaison** | Campagne générale (5 architectures × 4 flottes × 5 graines, IC 95 %, 7 métriques) et scénario d'accident (barres + détail par véhicule + tableau), verdict |
+| **Télémétrie** | Plan de ville animé (bâtiments, rond-point, trafic par segment), mode **rejeu** (une run accident enregistrée, flotte 50 ou 200 véhicules, vitesse ×1 à ×16) et mode **live** (vraie co-simulation SUMO + YAFS cadencée temps réel, flotte **50 ou 200 véhicules** au choix, instant de l'accident réglable) ; KPI roulants par application, journal des handovers/alertes et des **re-diffusions périodiques** |
+| **Comparaison** | Campagne générale (5 architectures × 4 flottes × 5 graines, IC 95 %, 7 métriques) et scénario d'accident avec **boutons de sélection 50 / 200 véhicules** (barres + détail par véhicule + tableau), verdict |
 | **Architectures** | Placement A-E couche par couche, principe du routage adaptatif E, chiffres clés |
 
 API : `http://localhost:3000/api/health`, `/api/meta`, `/api/campaign`,
-`/api/accident`, `/api/status` ; WebSocket `ws://localhost:3000/ws?mode=replay|live&...`.
+`/api/accident`, `/api/status` ; WebSocket `ws://localhost:3000/ws?mode=replay|live&...`
+(paramètre `vehicles` : flotte 50 ou 200 en rejeu comme en live).
 
 > Le mode **live** exécute la co-simulation dans le conteneur (SUMO + YAFS,
 > 1 s simulée = 1 s réelle) : une run de 120 s dure ~2 min d'horloge murale,
@@ -65,10 +76,10 @@ API : `http://localhost:3000/api/health`, `/api/meta`, `/api/campaign`,
 | `config/` | `topology.yaml`, `apps.yaml` (Alert 20 ms, Traffic 500 ms, HDMap 5 s), `architectures.yaml`, `simulation.yaml` |
 | `scenarios/road/` | Réseau SUMO, routes, `.sumocfg`, zones par flotte |
 | `results/processed/` | Résumés et graphiques de la campagne générale (100 runs) |
-| `results_accident/` | 25 runs accident (5 architectures × 5 graines) : positions, handovers, délais de notification |
+| `results_accident/` | Runs accident (5 architectures × flottes 50 et 200 × 5 graines) : positions, handovers, délais de notification, historique des diffusions |
 | `v2x-dashboard/` | Source Next.js (`src/`) + export pré-construit (`out/`) servi par l'API |
 | `vendor/` | Roue YAFS 3.1.0 figée (absente de PyPI — branche YAFS3.1, commit 98425c1) |
-| `tests/` | `test_small.py` (smoke test), `test_live_sync.py` (rattachement + handover) |
+| `tests/` | `test_small.py` (smoke test), `test_live_sync.py` (rattachement + handover), `test_accident_broadcast.py` (diffusion périodique), `test_ws_live.py` / `test_ws_replay.py` (WebSocket) |
 
 ## Installation manuelle (sans Docker)
 
@@ -97,9 +108,13 @@ NEXT_EXPORT=1 npm run build        # régénère v2x-dashboard/out/
 
 ```bash
 PYTHONPATH=src python tests/test_small.py                        # smoke test (5 voitures)
+PYTHONPATH=src python tests/test_accident_broadcast.py           # diffusion periodique de l'alerte
 PYTHONPATH=src python -m mobility.export_zones --vehicles 50 200 350 500 --at 202
 PYTHONPATH=src python experiments/run_experiments.py --sumo       # campagne A-D (positions SUMO)
-PYTHONPATH=src python experiments/run_experiments.py --scenario accident   # 25 runs accident
+PYTHONPATH=src python experiments/run_experiments.py --scenario accident \
+        --vehicles 50 200 --seeds 1 2 3 4 5                       # runs accident (2 flottes)
+# options accident : --accident-time 60 --accident-source v12 --radius 300 \
+#                    --broadcast-period 3 --aftermath-s 90
 PYTHONPATH=src python experiments/reanalyze.py                   # réagrège les résultats
 PYTHONPATH=src python analysis/plot_results.py results/processed/sumo/summary_agg.csv
 PYTHONPATH=src python demo/sumo_demo.py --config ALL            # démo sumo-gui

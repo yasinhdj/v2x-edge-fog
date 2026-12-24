@@ -1,5 +1,112 @@
 # Journal des changements
 
+## Correctif — definition du delai de notification (instant d'entree dans la zone)
+
+- `src/yafs_simulation/runner.py` : `notification_delay_ms` est desormais mesure
+  depuis l'INSTANT D'ENTREE du vehicule dans le cercle de notification (300 m) —
+  et non plus depuis l'instant de l'accident — pour les vehicules initialement
+  a l'exterieur du cercle qui y entrent apres l'accident ; pour les vehicules
+  deja presents dans le cercle a l'instant de l'accident (cycle 0), la
+  reference reste l'instant de l'ACCIDENT. L'instant d'entree est le premier
+  pas de simulation (positions.csv) ou la distance au point d'impact passe
+  sous le rayon, affine par interpolation lineaire entre les deux pas qui
+  encadrent le franchissement (`_zone_entry_instants`) ; nouvelle colonne
+  `reference_s` dans `accident_delays.csv` (instant de reference utilise par
+  vehicule, pour la tracabilite). `entry_to_alert_ms` (detection a la
+  diffusion -> reception) garde sa definition.
+- Nouvelle fonction `recompute_notification_delay()` + script
+  `experiments/recompute_notification_delay.py` : recalcul des 50 runs
+  accident enregistrees SANS re-simuler (relit accident_event.json +
+  accident_delays.csv + positions.csv) et regeneration des syntheses
+  (`accident_summary.csv` par run, `accident_summary_detail.csv`,
+  `accident_summary_agg.csv`, `accident_delays_all.csv`).
+- `src/api/live.py` : meme definition en mode live — l'observateur date
+  l'entree de chaque vehicule dans le cercle (premier pas dans le rayon) et le
+  journal affiche reception - entree dans la zone (instant de l'accident pour
+  les vehicules du cycle 0), comme les campagnes.
+- `v2x-dashboard/src/app/comparaison/page.tsx` : la description du scenario
+  precise la nouvelle definition du delai mesure.
+- Campagnes recalculees : le delai moyen baisse mechaniquement pour les runs
+  avec entrants tardifs (ex. E_ADAPTIVE, moyenne sur 5 graines : 4 006 ms ->
+  262 ms a 50 vehicules, 5 633 ms -> 289 ms a 200 vehicules) ; les vehicules
+  du cycle 0 sont INCHANGES au millieme de ms pres (38,0 ms a 50 vehicules,
+  52,2 ms a 200 vehicules).
+- `tests/test_accident_broadcast.py` : assertions mises a jour — coherence
+  notification_delay_ms = (received_s - reference_s) x 1000, reference du
+  cycle 0 egale a l'instant de l'accident, entrant tardif alerte au plus une
+  periode de diffusion apres son entree dans la zone.
+
+## Etape 4 — diffusion periodique de l'alerte (3 s) + flottes 50 / 200 dans le tableau de bord
+
+### Diffusion periodique des alertes d'accident (message recu une seule fois)
+
+- `src/yafs_simulation/runner.py` : `_inject_accident` (rafale one-shot) devient
+  la classe `_AccidentBroadcast` — l'alerte est diffusee a l'instant de l'accident
+  (cycle 0) puis RE-DIFFUSEE toutes les `broadcast_period_s` (3 s par defaut) :
+  a chaque cycle, seuls les vehicules presents dans le rayon de 300 m et pas
+  encore alertes recoivent un message. Les vehicules initialement a l'exterieur
+  du cercle qui s'en rapprochent / y entrent apres l'accident sont donc alertes
+  a la diffusion suivante ; chaque vehicule ne recoit le message QU'UNE FOIS
+  (deduplication par noeud YAFS, memes s'il reste dans la zone plusieurs cycles).
+- `accident_event.json` : nouvelle cle `broadcast_period_s`, historique complet
+  `broadcasts` (cycle, instant, vehicules presents dans la zone, nouveaux cibles,
+  messages injectes) et liste `late_entries` (vehicules alertes apres la rafale) ;
+  `injected_messages` reste cumulatif (compatibilite).
+- `accident_targets.csv` : colonnes ajoutees `cycle` et `distance_at_accident_m`
+  (vide pour les vehicules absents de la route a l'instant de l'accident).
+- `accident_delays.csv` : colonnes ajoutees `cycle` et `entry_to_alert_ms`
+  (detection dans la zone -> reception) ; `notification_delay_ms` garde sa
+  definition (instant de l'accident -> reception) pour rester comparable.
+- `accident_summary.csv` : cles ajoutees `initial_zone_targets`, `late_entries`,
+  `broadcast_cycles`.
+- `src/api/live.py` : nouveau hook `RunObserver.on_broadcast` — le backend met a
+  jour sa table de messages injectes et diffuse une frame `broadcast` au tableau
+  de bord (journalisee comme « Re-diffusion de l'alerte (#n, toutes les 3 s) »).
+- `config/simulation.yaml` : `accident.broadcast_period_s: 3` ; `run_experiments.py`
+  : option `--broadcast-period` (defaut 3).
+- Campagnes reexecutees : 5 architectures × flottes 50 et 200 × 5 graines = 50
+  runs dans `results_accident/`. Resultats (cycle 0, moyenne 5 graines) :
+  E alerte les vehicules presents dans le rayon en 39,0 ms (50 veh.) et 52,6 ms
+  (200 veh.) ; les entrants tardifs (7 a 50 veh., 27 a 200 veh. en moyenne)
+  recoivent l'alerte ~60 ms apres leur detection a la diffusion suivante.
+
+### Selection du nombre de vehicules (50 / 200) dans le tableau de bord
+
+- `experiments/run_experiments.py` : `aggregate_accident` groupe par
+  (architecture, flotte) — les campagnes 50 et 200 cohabitent dans
+  `results_accident/accident_summary_agg.csv`.
+- `src/api/data.py` : `accident_aggregate` renvoie une ligne par architecture x
+  flotte (champs `vehicles`, `initial_zone`, `late_entries`) ;
+  `accident_delays(config, seed, vehicles)` sert la flotte demandee STRICTEMENT
+  (404 si la flotte n'existe pas, pas de repli silencieux).
+- `src/api/replay.py` : `_load_run` + `ReplayServer` acceptent `vehicles` —
+  le rejeu sert exactement la flotte choisie.
+- `src/api/app.py` : parametre `vehicles` accepte sur `/api/accident/{config}`
+  et sur le WebSocket (`mode=replay&vehicles=...` comme `mode=live&vehicles=...`) ;
+  le mode live accepte aussi `broadcast` (periode de re-diffusion, defaut 3 s).
+- `v2x-dashboard/src/app/comparaison/page.tsx` : boutons **50 véhicules / 200
+  véhicules** au-dessus du scenario d'accident — basculent barres, detail par
+  vehicule, tableau et verdict ; deux colonnes ajoutees au tableau (« Alertes a
+  l'accident » / « Alertes en entrant dans la zone »).
+- `v2x-dashboard/src/app/page.tsx` : rejeu — selecteur de flotte (les graines
+  proposees suivent la flotte choisie) ; live — le selecteur de vehicules
+  propose EXACTEMENT 50 et 200 (les valeurs 20/30 sont retirees) ; le journal
+  affiche les re-diffusions periodiques ; l'en-tete de la carte rappelle la
+  flotte.
+- `v2x-dashboard/src/lib/types.ts` : `SimFrame.broadcast`,
+  `AccidentAgg.vehicles/initial_zone/late_entries`.
+- Export statique du tableau de bord reconstruit (`v2x-dashboard/out/`).
+
+### Tests
+
+- `tests/test_accident_broadcast.py` : nouveau test de non-regression (run
+  accident 20 vehicules/90 s) — unicite des messages par vehicule, periodicite
+  stricte des cycles, coherence delays <-> event.
+- `tests/test_ws_live.py`, `tests/test_ws_replay.py` : tests bout-en-bout du
+  WebSocket (live : frame accident + frames broadcast + notifications ;
+  rejeu : flotte 50 et 200 servies, flotte absente refusee).
+- `tests/test_small.py`, `tests/test_live_sync.py` : inchanges, revalides.
+
 ## Etape 0 — audit
 
 - `src/yafs_simulation/selection.py` : retrait du texte de debogage dans l'exception de routage.

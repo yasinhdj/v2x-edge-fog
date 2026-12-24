@@ -6,10 +6,514 @@
   "timestamp_s": 60.0,
   "gateway_rsu": 6,
   "radius_m": 300.0,
-  "target_count": 37,
+  "broadcast_period_s": 3.0,
+  "target_count": 50,
+  "initial_zone_targets": 37,
+  "late_entries": [
+    "v1",
+    "v10",
+    "v17",
+    "v18",
+    "v29",
+    "v31",
+    "v33",
+    "v34",
+    "v36",
+    "v37",
+    "v39",
+    "v45",
+    "v46"
+  ],
   "physical": true,
   "crashed_vehicles": [
     "v12"
+  ],
+  "broadcasts": [
+    {
+      "cycle": 0,
+      "t_s": 60.0,
+      "zone_vehicles": 37,
+      "new_targets": [
+        "v0",
+        "v11",
+        "v12",
+        "v13",
+        "v14",
+        "v15",
+        "v16",
+        "v19",
+        "v2",
+        "v20",
+        "v21",
+        "v22",
+        "v23",
+        "v24",
+        "v25",
+        "v26",
+        "v27",
+        "v28",
+        "v3",
+        "v30",
+        "v32",
+        "v35",
+        "v38",
+        "v4",
+        "v40",
+        "v41",
+        "v42",
+        "v43",
+        "v44",
+        "v47",
+        "v48",
+        "v49",
+        "v5",
+        "v6",
+        "v7",
+        "v8",
+        "v9"
+      ],
+      "messages": [
+        {
+          "id": 7967,
+          "vehicle_node": 17
+        },
+        {
+          "id": 7968,
+          "vehicle_node": 28
+        },
+        {
+          "id": 7969,
+          "vehicle_node": 29
+        },
+        {
+          "id": 7970,
+          "vehicle_node": 30
+        },
+        {
+          "id": 7971,
+          "vehicle_node": 31
+        },
+        {
+          "id": 7972,
+          "vehicle_node": 32
+        },
+        {
+          "id": 7973,
+          "vehicle_node": 33
+        },
+        {
+          "id": 7974,
+          "vehicle_node": 36
+        },
+        {
+          "id": 7975,
+          "vehicle_node": 19
+        },
+        {
+          "id": 7976,
+          "vehicle_node": 37
+        },
+        {
+          "id": 7977,
+          "vehicle_node": 38
+        },
+        {
+          "id": 7978,
+          "vehicle_node": 39
+        },
+        {
+          "id": 7979,
+          "vehicle_node": 40
+        },
+        {
+          "id": 7980,
+          "vehicle_node": 41
+        },
+        {
+          "id": 7981,
+          "vehicle_node": 42
+        },
+        {
+          "id": 7982,
+          "vehicle_node": 43
+        },
+        {
+          "id": 7983,
+          "vehicle_node": 44
+        },
+        {
+          "id": 7984,
+          "vehicle_node": 45
+        },
+        {
+          "id": 7985,
+          "vehicle_node": 20
+        },
+        {
+          "id": 7986,
+          "vehicle_node": 47
+        },
+        {
+          "id": 7987,
+          "vehicle_node": 49
+        },
+        {
+          "id": 7988,
+          "vehicle_node": 52
+        },
+        {
+          "id": 7989,
+          "vehicle_node": 55
+        },
+        {
+          "id": 7990,
+          "vehicle_node": 21
+        },
+        {
+          "id": 7991,
+          "vehicle_node": 57
+        },
+        {
+          "id": 7992,
+          "vehicle_node": 58
+        },
+        {
+          "id": 7993,
+          "vehicle_node": 59
+        },
+        {
+          "id": 7994,
+          "vehicle_node": 60
+        },
+        {
+          "id": 7995,
+          "vehicle_node": 61
+        },
+        {
+          "id": 7996,
+          "vehicle_node": 64
+        },
+        {
+          "id": 7997,
+          "vehicle_node": 65
+        },
+        {
+          "id": 7998,
+          "vehicle_node": 66
+        },
+        {
+          "id": 7999,
+          "vehicle_node": 22
+        },
+        {
+          "id": 8000,
+          "vehicle_node": 23
+        },
+        {
+          "id": 8001,
+          "vehicle_node": 24
+        },
+        {
+          "id": 8002,
+          "vehicle_node": 25
+        },
+        {
+          "id": 8003,
+          "vehicle_node": 26
+        }
+      ]
+    },
+    {
+      "cycle": 1,
+      "t_s": 63.0,
+      "zone_vehicles": 37,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 2,
+      "t_s": 66.0,
+      "zone_vehicles": 36,
+      "new_targets": [
+        "v36",
+        "v46"
+      ],
+      "messages": [
+        {
+          "id": 8812,
+          "vehicle_node": 53
+        },
+        {
+          "id": 8813,
+          "vehicle_node": 63
+        }
+      ]
+    },
+    {
+      "cycle": 3,
+      "t_s": 69.0,
+      "zone_vehicles": 39,
+      "new_targets": [
+        "v1",
+        "v37",
+        "v39"
+      ],
+      "messages": [
+        {
+          "id": 9168,
+          "vehicle_node": 18
+        },
+        {
+          "id": 9169,
+          "vehicle_node": 54
+        },
+        {
+          "id": 9170,
+          "vehicle_node": 56
+        }
+      ]
+    },
+    {
+      "cycle": 4,
+      "t_s": 72.0,
+      "zone_vehicles": 38,
+      "new_targets": [
+        "v31"
+      ],
+      "messages": [
+        {
+          "id": 9575,
+          "vehicle_node": 48
+        }
+      ]
+    },
+    {
+      "cycle": 5,
+      "t_s": 75.0,
+      "zone_vehicles": 37,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 6,
+      "t_s": 78.0,
+      "zone_vehicles": 36,
+      "new_targets": [
+        "v10"
+      ],
+      "messages": [
+        {
+          "id": 10407,
+          "vehicle_node": 27
+        }
+      ]
+    },
+    {
+      "cycle": 7,
+      "t_s": 81.0,
+      "zone_vehicles": 36,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 8,
+      "t_s": 84.0,
+      "zone_vehicles": 36,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 9,
+      "t_s": 87.0,
+      "zone_vehicles": 33,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 10,
+      "t_s": 90.0,
+      "zone_vehicles": 34,
+      "new_targets": [
+        "v29",
+        "v33"
+      ],
+      "messages": [
+        {
+          "id": 11891,
+          "vehicle_node": 46
+        },
+        {
+          "id": 11892,
+          "vehicle_node": 50
+        }
+      ]
+    },
+    {
+      "cycle": 11,
+      "t_s": 93.0,
+      "zone_vehicles": 34,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 12,
+      "t_s": 96.0,
+      "zone_vehicles": 37,
+      "new_targets": [
+        "v18",
+        "v45"
+      ],
+      "messages": [
+        {
+          "id": 12737,
+          "vehicle_node": 35
+        },
+        {
+          "id": 12738,
+          "vehicle_node": 62
+        }
+      ]
+    },
+    {
+      "cycle": 13,
+      "t_s": 99.0,
+      "zone_vehicles": 37,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 14,
+      "t_s": 102.0,
+      "zone_vehicles": 36,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 15,
+      "t_s": 105.0,
+      "zone_vehicles": 38,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 16,
+      "t_s": 108.0,
+      "zone_vehicles": 39,
+      "new_targets": [
+        "v17"
+      ],
+      "messages": [
+        {
+          "id": 14282,
+          "vehicle_node": 34
+        }
+      ]
+    },
+    {
+      "cycle": 17,
+      "t_s": 111.0,
+      "zone_vehicles": 40,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 18,
+      "t_s": 114.0,
+      "zone_vehicles": 38,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 19,
+      "t_s": 117.0,
+      "zone_vehicles": 40,
+      "new_targets": [
+        "v34"
+      ],
+      "messages": [
+        {
+          "id": 15438,
+          "vehicle_node": 51
+        }
+      ]
+    },
+    {
+      "cycle": 20,
+      "t_s": 120.0,
+      "zone_vehicles": 38,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 21,
+      "t_s": 123.0,
+      "zone_vehicles": 42,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 22,
+      "t_s": 126.0,
+      "zone_vehicles": 40,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 23,
+      "t_s": 129.0,
+      "zone_vehicles": 41,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 24,
+      "t_s": 132.0,
+      "zone_vehicles": 39,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 25,
+      "t_s": 135.0,
+      "zone_vehicles": 39,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 26,
+      "t_s": 138.0,
+      "zone_vehicles": 39,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 27,
+      "t_s": 141.0,
+      "zone_vehicles": 41,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 28,
+      "t_s": 144.0,
+      "zone_vehicles": 42,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 29,
+      "t_s": 147.0,
+      "zone_vehicles": 42,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 30,
+      "t_s": 150.0,
+      "zone_vehicles": 42,
+      "new_targets": [],
+      "messages": []
+    }
   ],
   "injected_messages": [
     {
@@ -159,6 +663,58 @@
     {
       "id": 8003,
       "vehicle_node": 26
+    },
+    {
+      "id": 8812,
+      "vehicle_node": 53
+    },
+    {
+      "id": 8813,
+      "vehicle_node": 63
+    },
+    {
+      "id": 9168,
+      "vehicle_node": 18
+    },
+    {
+      "id": 9169,
+      "vehicle_node": 54
+    },
+    {
+      "id": 9170,
+      "vehicle_node": 56
+    },
+    {
+      "id": 9575,
+      "vehicle_node": 48
+    },
+    {
+      "id": 10407,
+      "vehicle_node": 27
+    },
+    {
+      "id": 11891,
+      "vehicle_node": 46
+    },
+    {
+      "id": 11892,
+      "vehicle_node": 50
+    },
+    {
+      "id": 12737,
+      "vehicle_node": 35
+    },
+    {
+      "id": 12738,
+      "vehicle_node": 62
+    },
+    {
+      "id": 14282,
+      "vehicle_node": 34
+    },
+    {
+      "id": 15438,
+      "vehicle_node": 51
     }
   ]
 }

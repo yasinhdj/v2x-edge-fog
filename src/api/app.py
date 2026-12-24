@@ -42,11 +42,13 @@ def create_app(dashboard_dir=None):
         return {"aggregate": D.accident_aggregate(), "scenarios": D.accident_list()}
 
     @app.get("/api/accident/{config}")
-    def accident_config(config: str, seed: int = 1):
-        delays = D.accident_delays(config, seed)
+    def accident_config(config: str, seed: int = 1, vehicles: int | None = None):
+        delays = D.accident_delays(config, seed, vehicles=vehicles)
         if delays is None:
-            raise HTTPException(404, "Run accident introuvable pour %s graine %d" % (config, seed))
-        return {"config": config, "seed": seed, "delays": delays}
+            fleet = " flotte %d " % vehicles if vehicles else " "
+            raise HTTPException(404, "Run accident introuvable pour %s%sgraine %d"
+                                % (config, fleet, seed))
+        return {"config": config, "seed": seed, "vehicles": vehicles, "delays": delays}
 
     @app.get("/api/status")
     def status():
@@ -70,7 +72,8 @@ def create_app(dashboard_dir=None):
                 config = params.get("config", "E_ADAPTIVE")
                 seed = int(params.get("seed", 1))
                 speed = float(params.get("speed", 4))
-                replay = ReplayServer(config, seed, hub, speed=speed)
+                vehicles = int(params.get("vehicles")) if params.get("vehicles") else None
+                replay = ReplayServer(config, seed, hub, speed=speed, vehicles=vehicles)
                 if not replay.available:
                     await websocket.send_text(
                         '{"event": "error", "message": "Aucune run enregistree pour %s graine %d"}'
@@ -91,9 +94,10 @@ def create_app(dashboard_dir=None):
                 accident_s = float(params.get("accident", LIVE_ACCIDENT_S))
                 source = params.get("source", "v12")
                 radius = float(params.get("radius", 300))
+                broadcast_s = float(params.get("broadcast", 3.0))
                 duration = float(params.get("duration", LIVE_DURATION_MS))
                 runner = LiveRunner(hub, config, vehicles, seed, accident_s, source, radius,
-                                    duration_ms=duration)
+                                    duration_ms=duration, broadcast_period_s=broadcast_s)
                 runner.start(hub._loop)
                 state["live_runner"] = runner
                 await hub.stream(websocket)

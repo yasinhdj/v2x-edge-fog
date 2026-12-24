@@ -18,4 +18,7 @@ accident:
   crash_time_s: 60        # instant de l'accident (s)
   vehicle: v12            # vehicule percute (ID SUMO)
   radius_m: 300           # rayon de notification (m)
+  broadcast_period_s: 3   # re-diffusion de l'alerte toutes les 3 s : les vehicules
+                          # initialement hors du cercle qui y entrent apres l'accident
+                          # recoivent le message a la diffusion suivante (une seule fois)
   aftermath_s: 90         # duree simulee apres l'accident (bouchon, alertes, handovers)

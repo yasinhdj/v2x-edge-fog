@@ -46,6 +46,7 @@ export default function ComparisonPage() {
   const [campaign, setCampaign] = useState<CampaignData | null>(null);
   const [accAgg, setAccAgg] = useState<AccidentAgg[]>([]);
   const [accRuns, setAccRuns] = useState<AccidentRun[]>([]);
+  const [fleet, setFleet] = useState(50);          // flotte du scénario accident : 50 ou 200
   const [delays, setDelays] = useState<Record<string, Record<string, number>>>({});
   const [metric, setMetric] = useState<MetricKey>("mean_ms");
 
@@ -58,9 +59,14 @@ export default function ComparisonPage() {
         setAccRuns(d.scenarios || []);
       })
       .catch(() => {});
+  }, []);
+
+  // détail par véhicule pour la flotte sélectionnée (graine 1)
+  useEffect(() => {
+    setDelays({});
     (["A_CLOUD_ONLY", "B_EDGE_CLOUD", "C_FOG_CLOUD", "D_EDGE_FOG_CLOUD", "E_ADAPTIVE"] as const).forEach(
       (c) => {
-        fetch(`/api/accident/${c}?seed=1`)
+        fetch(`/api/accident/${c}?seed=1&vehicles=${fleet}`)
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
             if (d) setDelays((prev) => ({ ...prev, [c]: d.delays }));
@@ -68,9 +74,15 @@ export default function ComparisonPage() {
           .catch(() => {});
       },
     );
-  }, []);
+  }, [fleet]);
 
   const metricInfo = METRICS.find((m) => m.key === metric)!;
+
+  // résultats accident de la flotte sélectionnée (50 ou 200 véhicules)
+  const accAggFleet = useMemo(
+    () => accAgg.filter((a) => (a.vehicles ?? 50) === fleet),
+    [accAgg, fleet],
+  );
 
   const campaignCharts = useMemo(() => {
     if (!campaign || !campaign.series[metric]) return null;
@@ -93,13 +105,13 @@ export default function ComparisonPage() {
 
   const accidentBars = useMemo(() => {
     return {
-      labels: accAgg.map((a) => a.label.replace("— ", "")),
-      mean: accAgg.map((a) => a.mean_ms),
-      ci: accAgg.map((a) => a.mean_ci95 ?? 0),
-      colors: accAgg.map((a) => CONFIG_COLORS[a.config] ?? "#94a3b8"),
-      targets: accAgg.map((a) => Math.round(a.targets)),
+      labels: accAggFleet.map((a) => a.label.replace("— ", "")),
+      mean: accAggFleet.map((a) => a.mean_ms),
+      ci: accAggFleet.map((a) => a.mean_ci95 ?? 0),
+      colors: accAggFleet.map((a) => CONFIG_COLORS[a.config] ?? "#94a3b8"),
+      targets: accAggFleet.map((a) => Math.round(a.targets)),
     };
-  }, [accAgg]);
+  }, [accAggFleet]);
 
   const delaysChart = useMemo(() => {
     const configs = Object.keys(delays);
@@ -122,7 +134,7 @@ export default function ComparisonPage() {
   }, [delays]);
 
   const verdict = useMemo(() => {
-    if (!campaign || !accAgg.length) return null;
+    if (!campaign || !accAggFleet.length) return null;
     const at = (metricKey: string, app: string, config: string, fleet: number) =>
       campaign.series[metricKey]?.[app]?.[config]?.[String(fleet)]?.mean ?? null;
     const bestAlertLat = campaign.configs.reduce(
@@ -139,14 +151,14 @@ export default function ComparisonPage() {
       },
       null as { c: string; v: number } | null,
     );
-    const bestAccident = accAgg.reduce(
+    const bestAccident = accAggFleet.reduce(
       (best, a) => (a.mean_ms != null && (best == null || a.mean_ms < best.mean_ms!) ? a : best),
       null as AccidentAgg | null,
     );
     const eSuccess350 = at("success_rate", "Traffic", "E_ADAPTIVE", 350);
     const dSuccess350 = at("success_rate", "Traffic", "D_EDGE_FOG_CLOUD", 350);
     return { bestAlertLat, bestTraffic350, bestAccident, eSuccess350, dSuccess350 };
-  }, [campaign, accAgg]);
+  }, [campaign, accAggFleet]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -251,18 +263,40 @@ export default function ComparisonPage() {
       </section>
 
       <section className="panel px-5 py-4">
-        <h2 className="text-base font-bold text-slate-900">
-          Scénario d&apos;accident — ville (mode live), 50 véhicules, 5 graines, IC 95 %
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-bold text-slate-900">
+            Scénario d&apos;accident — ville (mode live), {fleet} véhicules, 5 graines, IC 95 %
+          </h2>
+          {/* choix de la flotte testée : les deux campagnes (50 et 200 véhicules) sont
+              pré-calculées — le bouton bascule les graphiques et le tableau */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">Flotte testée :</span>
+            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+              {[50, 200].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setFleet(n)}
+                  className={`rounded-md px-3 py-1.5 text-sm font-semibold ${fleet === n ? "bg-sky-600 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+                >
+                  {n} véhicules
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Accident physique à t = 60 s (v12 s&apos;arrête, les suiveurs freinent). Les véhicules dans
-          un rayon de 300 m sont notifiés. Délai mesuré : instant de l&apos;accident → réception de
-          l&apos;alerte par le véhicule.
+          Accident physique à t = 60 s (v12 s&apos;arrête, les suiveurs freinent). L&apos;alerte est
+          diffusée à t = 60 s puis re-diffusée toutes les 3 s : les véhicules du rayon de 300 m sont
+          notifiés immédiatement, et ceux qui entrent dans la zone après l&apos;accident (initialement
+          à l&apos;extérieur du cercle) reçoivent le message à la diffusion suivante — une seule fois
+          chacun. Délai mesuré : instant d&apos;entrée du véhicule dans le cercle de 300 m →
+          réception de l&apos;alerte ; pour les véhicules déjà dans le cercle à l&apos;instant de
+          l&apos;accident, la référence est l&apos;instant de l&apos;accident.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div className="mb-1 text-xs font-bold text-slate-700">
-              Délai moyen de notification (ms) — moyenne sur 5 graines
+              Délai moyen de notification (ms) — moyenne sur 5 graines, {fleet} véhicules
             </div>
             {accidentBars.labels.length ? (
               <Chart
@@ -313,7 +347,7 @@ export default function ComparisonPage() {
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div className="mb-1 text-xs font-bold text-slate-700">
-              Délai de notification par véhicule (graine 1) — rafale d&apos;alertes
+              Délai de notification par véhicule (graine 1, {fleet} véhicules) — alerte reçue une seule fois
             </div>
             {delaysChart ? (
               <Chart
@@ -349,7 +383,7 @@ export default function ComparisonPage() {
           </div>
         </div>
 
-        {accAgg.length > 0 && (
+        {accAggFleet.length > 0 && (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-500">
@@ -357,6 +391,8 @@ export default function ComparisonPage() {
                   <th className="py-2 pr-4">Architecture</th>
                   <th className="py-2 pr-4">Graines</th>
                   <th className="py-2 pr-4">Cibles notifiées</th>
+                  <th className="py-2 pr-4">Alertés à l&apos;accident</th>
+                  <th className="py-2 pr-4">Alertés en entrant dans la zone</th>
                   <th className="py-2 pr-4">Délai moyen (ms)</th>
                   <th className="py-2 pr-4">IC 95 %</th>
                   <th className="py-2 pr-4">P95 (ms)</th>
@@ -364,14 +400,16 @@ export default function ComparisonPage() {
                 </tr>
               </thead>
               <tbody className="text-slate-700">
-                {accAgg.map((a) => (
+                {accAggFleet.map((a) => (
                   <tr key={a.config} className="border-b border-slate-100">
                     <td className="py-2 pr-4">
                       <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: CONFIG_COLORS[a.config] }} />
                       {a.label}
                     </td>
                     <td className="py-2 pr-4">{a.seeds}</td>
-                    <td className="py-2 pr-4">{a.targets}</td>
+                    <td className="py-2 pr-4">{Math.round(a.targets)}</td>
+                    <td className="py-2 pr-4">{a.initial_zone != null ? Math.round(a.initial_zone) : "—"}</td>
+                    <td className="py-2 pr-4">{a.late_entries != null ? Math.round(a.late_entries) : "—"}</td>
                     <td className="py-2 pr-4 font-bold">{a.mean_ms ?? "—"}</td>
                     <td className="py-2 pr-4 text-slate-500">± {a.mean_ci95 ?? "—"}</td>
                     <td className="py-2 pr-4">{a.p95_ms ?? "—"}</td>
@@ -409,7 +447,7 @@ export default function ComparisonPage() {
               </div>
             </div>
             <div className="rounded-lg border border-fuchsia-200 bg-fuchsia-50 p-3">
-              <div className="text-[11px] font-bold uppercase text-fuchsia-700">Accident (rafale d&apos;alertes)</div>
+              <div className="text-[11px] font-bold uppercase text-fuchsia-700">Accident ({fleet} véhicules)</div>
               <div className="mt-1 text-sm text-slate-700">
                 Meilleur délai : <b>{verdict.bestAccident?.label}</b> ({verdict.bestAccident?.mean_ms?.toFixed(1)} ms)
                 — E déborde la rafale vers le Fog au lieu d&apos;engorger un seul RSU.

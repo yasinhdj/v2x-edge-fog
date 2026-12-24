@@ -32,6 +32,11 @@ export interface SimFrame {
     targets: number;
   };
   notified?: [string, number][]; // [vehicule, delai_ms]
+  broadcast?: { // re-diffusion periodique de l'alerte (toutes les 3 s)
+    cycle: number;
+    new: number;
+    total: number;
+  };
   kpi?: Record<string, AppKpi>;
   message?: string;
 }
@@ -85,6 +90,7 @@ export interface AccidentRun {
 export interface AccidentAgg {
   config: string;
   label: string;
+  vehicles: number; // flotte de la campagne accident (50 ou 200)
   seeds: number;
   targets: number;
   mean_ms: number | null;
@@ -92,6 +98,8 @@ export interface AccidentAgg {
   p95_ms: number | null;
   p95_ci95: number | null;
   max_ms: number | null;
+  late_entries?: number | null; // vehicules alertes apres etre entrés dans la zone
+  initial_zone?: number | null; // vehicules presents dans le rayon a l'accident
 }
 
 export const CONFIG_COLORS: Record<string, string> = {

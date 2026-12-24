@@ -134,16 +134,19 @@ def accident_list():
 
 
 def accident_aggregate():
-    """Synthese multi-graines du scenario accident."""
+    """Synthese multi-graines du scenario accident (une ligne par architecture x flotte)."""
     path = os.path.join(ACCIDENT_DIR, "accident_summary_agg.csv")
     if not os.path.isfile(path):
         return []
     df = pd.read_csv(path)
     df = df[df["config"].isin(CONFIG_ORDER)]
+    if "vehicles" not in df.columns:
+        df["vehicles"] = 50          # anciens agregats : flotte unique 50
     rows = []
     for _, r in df.iterrows():
         rows.append({
             "config": r["config"], "label": CONFIG_LABELS.get(r["config"], r["config"]),
+            "vehicles": int(r["vehicles"]),
             "seeds": int(r.get("seeds", 1)),
             "targets": float(r.get("targets_received_mean", 0) or 0),
             "mean_ms": round(float(r["mean_notification_ms_mean"]), 2) if pd.notna(r["mean_notification_ms_mean"]) else None,
@@ -151,20 +154,36 @@ def accident_aggregate():
             "p95_ms": round(float(r["p95_notification_ms_mean"]), 2) if pd.notna(r.get("p95_notification_ms_mean")) else None,
             "p95_ci95": round(float(r["p95_notification_ms_ci95"]), 2) if pd.notna(r.get("p95_notification_ms_ci95")) else None,
             "max_ms": round(float(r.get("max_notification_ms_mean", float("nan"))), 2) if pd.notna(r.get("max_notification_ms_mean")) else None,
+            "late_entries": round(float(r.get("late_entries_mean", 0) or 0), 2)
+                            if "late_entries_mean" in df.columns else None,
+            "initial_zone": round(float(r.get("initial_zone_targets_mean", 0) or 0), 2)
+                            if "initial_zone_targets_mean" in df.columns else None,
         })
     order = {c: i for i, c in enumerate(CONFIG_ORDER)}
-    rows.sort(key=lambda r: order.get(r["config"], 99))
+    rows.sort(key=lambda r: (order.get(r["config"], 99), r["vehicles"]))
     return rows
 
 
-def accident_delays(config, seed):
-    """Delais de notification par vehicule pour une run (pour la carte animee)."""
-    d = os.path.join(ACCIDENT_DIR, "%s_50" % config, "seed_%d" % seed)
-    for vehicles in (50, 30, 20):
-        alt = os.path.join(ACCIDENT_DIR, "%s_%d" % (config, vehicles), "seed_%d" % seed)
+def accident_delays(config, seed, vehicles=None):
+    """Delais de notification par vehicule pour une run (pour la carte animee).
+
+    `vehicles` selectionne la flotte (<CONFIG>_<flotte>) — la demande est
+    stricte : sans run pour cette flotte, retour None (404 cote API) plutot
+    qu'un silencieux repli sur une autre flotte. Sans `vehicles`, l'ancien
+    comportement est conserve (flotte 50, puis 30, puis 20).
+    """
+    if vehicles is not None:
+        candidates = ["%s_%d" % (config, vehicles)]
+    else:
+        candidates = ["%s_50" % config, "%s_30" % config, "%s_20" % config]
+    d = None
+    for name in candidates:
+        alt = os.path.join(ACCIDENT_DIR, name, "seed_%d" % seed)
         if os.path.isfile(os.path.join(alt, "accident_delays.csv")):
             d = alt
             break
+    if d is None:
+        return None
     path = os.path.join(d, "accident_delays.csv")
     if not os.path.isfile(path):
         return None

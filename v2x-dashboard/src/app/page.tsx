@@ -39,6 +39,7 @@ export default function TelemetryPage() {
   const [scenarios, setScenarios] = useState<AccidentRun[]>([]);
   const [mode, setMode] = useState<"replay" | "live">("replay");
   const [config, setConfig] = useState("E_ADAPTIVE");
+  const [fleet, setFleet] = useState(50);        // flotte de la run accident (50 ou 200)
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState(4);
   const [liveVehicles, setLiveVehicles] = useState(50);
@@ -68,11 +69,14 @@ export default function TelemetryPage() {
 
   const start = () => {
     const p = new URLSearchParams({ mode, config, seed: String(seed) });
-    if (mode === "replay") p.set("speed", String(speed));
-    else {
+    if (mode === "replay") {
+      p.set("speed", String(speed));
+      p.set("vehicles", String(fleet));       // flotte de la campagne accident
+    } else {
       p.set("vehicles", String(liveVehicles));
       p.set("accident", String(liveAccident));
       p.set("source", "v12");
+      p.set("broadcast", "3");               // re-diffusion de l'alerte toutes les 3 s
     }
     setRunning(true);
     setWsUrl(`/ws?${p.toString()}`);
@@ -148,6 +152,15 @@ export default function TelemetryPage() {
         kind: "info",
         text: `${f.notified.length} véhicule(s) alerté(s) — délai min ${Math.round(Math.min(...f.notified.map((n) => n[1])))} ms / max ${Math.round(Math.max(...f.notified.map((n) => n[1])))} ms`,
       });
+      // re-diffusion périodique : les véhicules entrés dans la zone depuis la
+      // diffusion précédente sont alertés à leur tour (message reçu une seule fois)
+      if (f.broadcast?.new) {
+        additions.push({
+          t: f.t || 0,
+          kind: "info",
+          text: `Re-diffusion de l'alerte (#${f.broadcast.cycle + 1}, toutes les 3 s) — ${f.broadcast.new} nouveau(x) véhicule(s) entré(s) dans la zone alerté(s)`,
+        });
+      }
     }
 
     // les handovers arrivent à chaque pas : on en journalise un de temps en
@@ -187,13 +200,29 @@ export default function TelemetryPage() {
     return null;
   }, [frames]);
 
-  const availableSeeds = useMemo(
+  // flottes disponibles pour l'architecture choisie (campagnes accident enregistrées)
+  const availableFleets = useMemo(
     () =>
-      [...new Set(scenarios.filter((s) => s.config === config).map((s) => s.seed))].sort(
+      [...new Set(scenarios.filter((s) => s.config === config).map((s) => s.vehicles))].sort(
         (a, b) => a - b,
       ),
     [scenarios, config],
   );
+
+  const availableSeeds = useMemo(
+    () =>
+      [...new Set(scenarios.filter((s) => s.config === config && s.vehicles === fleet).map((s) => s.seed))].sort(
+        (a, b) => a - b,
+      ),
+    [scenarios, config, fleet],
+  );
+
+  // flotte indisponible pour cette architecture -> revenir à la première connue
+  useEffect(() => {
+    if (availableFleets.length && !availableFleets.includes(fleet)) {
+      setFleet(availableFleets[0]);
+    }
+  }, [availableFleets, fleet]);
 
   const configLabel =
     architectures.find((a) => a.config === config)?.label ?? config;
@@ -245,6 +274,20 @@ export default function TelemetryPage() {
         {mode === "replay" ? (
           <>
             <label className="flex items-center gap-2 text-sm text-slate-700">
+              Véhicules
+              <select
+                className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-slate-800"
+                value={fleet}
+                onChange={(e) => setFleet(Number(e.target.value))}
+              >
+                {(availableFleets.length ? availableFleets : [50, 200]).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
               Graine
               <select
                 className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-slate-800"
@@ -280,7 +323,7 @@ export default function TelemetryPage() {
                 value={liveVehicles}
                 onChange={(e) => setLiveVehicles(Number(e.target.value))}
               >
-                {[20, 30, 50].map((n) => (
+                {[50, 200].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
@@ -341,7 +384,7 @@ export default function TelemetryPage() {
                 </div>
                 <div className="text-[11px] text-slate-500">
                   {mode === "replay" ? "Rejeu d'une run accident enregistrée" : "Co-simulation SUMO + YAFS en cours"}{" "}
-                  · {configLabel} · graine {seed}
+                  · {configLabel} · {mode === "replay" ? fleet : liveVehicles} véhicules · graine {seed}
                 </div>
               </div>
             </div>

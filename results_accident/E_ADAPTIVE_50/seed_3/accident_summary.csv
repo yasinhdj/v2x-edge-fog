@@ -1,2 +1,2 @@
-targets_received,mean_notification_ms,p95_notification_ms,max_notification_ms
-34,30.187541612206104,77.76615925927108,79.82205925926974
+targets_received,mean_notification_ms,p95_notification_ms,max_notification_ms,initial_zone_targets,late_entries,broadcast_cycles
+48,476.4607929012423,2484.5277592592342,2812.6896592592702,34,14,13

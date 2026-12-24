@@ -9,15 +9,26 @@ import pandas as pd
 from api import data as D
 
 
-def _load_run(config, seed):
+def _load_run(config, seed, vehicles=None):
+    """Dossier d'une run accident : <CONFIG>_<flotte>/seed_<s>.
+
+    Si `vehicles` est fourni, la demande est stricte : seule cette flotte est
+    utilisee (None si absente, pour ne jamais servir une autre flotte que celle
+    choisie). Sans `vehicles`, la premiere flotte disponible est utilisee,
+    comme avant.
+    """
+    if vehicles is not None:
+        candidates = ["%s_%d" % (config, vehicles)]
+    else:
+        candidates = [entry for entry in sorted(os.listdir(D.ACCIDENT_DIR))
+                      if entry.startswith(config + "_")]
     base = None
-    for entry in os.listdir(D.ACCIDENT_DIR):
+    for entry in candidates:
         run_dir = os.path.join(D.ACCIDENT_DIR, entry)
-        if entry.startswith(config + "_") and os.path.isdir(run_dir):
-            d = os.path.join(run_dir, "seed_%d" % seed)
-            if os.path.isfile(os.path.join(d, "positions.csv")):
-                base = d
-                break
+        d = os.path.join(run_dir, "seed_%d" % seed)
+        if os.path.isdir(run_dir) and os.path.isfile(os.path.join(d, "positions.csv")):
+            base = d
+            break
     if base is None:
         return None
     out = {"dir": base}
@@ -64,12 +75,13 @@ def _latency_by_bucket(trace_path, step_s=0.5):
 class ReplayServer:
     """Diffuse une run enregistree dans un hub de frames, a vitesse ajustable."""
 
-    def __init__(self, config, seed, hub, speed=4.0, step_s=0.5):
+    def __init__(self, config, seed, hub, speed=4.0, step_s=0.5, vehicles=None):
         self.config, self.seed, self.hub = config, seed, hub
         self.speed = speed          # multiple du temps reel
         self.step_s = step_s
+        self.vehicles = vehicles    # flotte demandee (50 ou 200) ; None = n'importe laquelle
         self.task = None
-        self.run = _load_run(config, seed)
+        self.run = _load_run(config, seed, vehicles)
         if self.run:
             self.kpis = _latency_by_bucket(os.path.join(self.run["dir"], "sim_trace.csv"), step_s)
         else:
