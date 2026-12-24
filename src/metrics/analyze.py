@@ -99,10 +99,25 @@ def summarize(csv_path, num_vehicles, sim_time_ms, warmup_ms=None, drain_ms=None
         n_sent = sent.get(app, num_vehicles * window_s * 1000.0 / PERIOD_MS[app])
         ok = (g["latency"] <= DEADLINE_MS[app]).sum()
         c = comp[comp["app"] == app]
-        tier = tier_of(int(c["TOPO.dst"].iloc[0])) if len(c) else "?"
-        capacity = sim_time_ms * len(TIER_NODES.get(tier, [])) * REPLICAS.get(tier, 1)
+        # La fenetre de mesure exclut explicitement warmup et drainage.
+        expected = num_vehicles * window_s * 1000.0 / PERIOD_MS[app]
+        # couche(s) ayant reellement traite l'application : "adaptive" si E a
+        # deborde d'une couche vers une autre (ex. Alert rsu -> fog)
+        tiers_used = sorted({tier_of(int(n)) for n in c["TOPO.dst"].unique()}) if len(c) else []
+        tier = tiers_used[0] if len(tiers_used) == 1 else ("adaptive" if tiers_used else "?")
+        if tier == "adaptive":
+            used = {t for t in tiers_used if t in TIER_NODES}
+            capacity = sim_time_ms * sum(len(TIER_NODES[t]) * REPLICAS.get(t, 1) for t in used)
+        else:
+            capacity = sim_time_ms * len(TIER_NODES.get(tier, [])) * REPLICAS.get(tier, 1)
+        tier_cpu = {}
+        for layer, nodes in TIER_NODES.items():
+            layer_comp = c[c["TOPO.dst"].isin(nodes)]
+            layer_capacity = sim_time_ms * len(nodes) * REPLICAS.get(layer, 1)
+            tier_cpu[layer] = layer_comp["service"].sum() / layer_capacity if layer_capacity else float("nan")
         rows.append({
-            "app": app, "tier": tier, "sent": n_sent, "completed": len(g),
+            "app": app, "tier": tier, "sent": n_sent, "expected_window": expected,
+            "completed": len(g), "in_flight_or_unobserved": max(0, n_sent - len(g)),
             "pdr": len(g) / n_sent if n_sent else float("nan"),
             "success_rate": ok / n_sent if n_sent else float("nan"),
             "throughput_rps": len(g) / window_s,
@@ -111,6 +126,12 @@ def summarize(csv_path, num_vehicles, sim_time_ms, warmup_ms=None, drain_ms=None
             "uplink_ms": g["uplink"].mean(), "compute_queue_ms": g["compute_queue"].mean(),
             "downlink_ms": g["downlink"].mean(),
             "cpu_util": c["service"].sum() / capacity if capacity else float("nan"),
+            "service_ms_mean": c["service"].mean(),
+            "service_rsu_ms_mean": c.loc[c["TOPO.dst"].isin(RSU_IDS), "service"].mean(),
+            "service_fog_ms_mean": c.loc[c["TOPO.dst"].isin(FOG_IDS), "service"].mean(),
+            "service_cloud_ms_mean": c.loc[c["TOPO.dst"] == CLOUD_ID, "service"].mean(),
+            "cpu_rsu_util": tier_cpu["rsu"], "cpu_fog_util": tier_cpu["fog"],
+            "cpu_cloud_util": tier_cpu["cloud"],
         })
     return pd.DataFrame(rows)
 
@@ -120,11 +141,24 @@ def link_load(csv_path, sim_time_ms):
     link_csv = csv_path.replace("sim_trace.csv", "sim_trace_link.csv")
     lk = pd.read_csv(link_csv)
     lk["kind"] = [tier_of(s) + ">" + tier_of(d) for s, d in zip(lk["src"], lk["dst"])]
+    from common.config import load as load_config
+    bandwidth = load_config("topology")["links"]
+    capacities = {"vehicle>rsu": bandwidth["vehicle_rsu"]["bandwidth_mbps"],
+                  "rsu>vehicle": bandwidth["vehicle_rsu"]["bandwidth_mbps"],
+                  "rsu>fog": bandwidth["rsu_fog"]["bandwidth_mbps"],
+                  "fog>rsu": bandwidth["rsu_fog"]["bandwidth_mbps"],
+                  "fog>cloud": bandwidth["fog_cloud"]["bandwidth_mbps"],
+                  "cloud>fog": bandwidth["fog_cloud"]["bandwidth_mbps"]}
     per_link = lk.groupby(["kind", "src", "dst"])["size"].sum() * 8 / 1e6 / (sim_time_ms / 1000.0)
     out = {}
+    for kind, group in lk.groupby("kind"):
+        out[kind.replace(">", "_") + "_bytes"] = int(group["size"].sum())
     for kind, s in per_link.groupby(level=0):
         out[kind + "_mean_mbps"] = s.mean()
         out[kind + "_max_mbps"] = s.max()
+        cap = capacities.get(kind)
+        if cap:
+            out[kind.replace(">", "_") + "_occupancy"] = min(1.0, float(s.sum()) / cap)
     return out
 
 

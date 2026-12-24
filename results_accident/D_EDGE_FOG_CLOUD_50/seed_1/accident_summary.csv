@@ -1,0 +1,2 @@
+targets_received,mean_notification_ms,p95_notification_ms,max_notification_ms,initial_zone_targets,late_entries,broadcast_cycles
+50,171.947882814829,188.81637925927703,2731.2006592592866,48,2,3

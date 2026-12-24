@@ -34,20 +34,55 @@ CITY_SPEED = 11.11     # 40 km/h
 _DIR_TO_RING = {(1, 0): 0, (0, 1): 3, (-1, 0): 6, (0, -1): 9}
 
 
+def _sumo_home():
+    """SUMO_HOME effective : variable d'environnement, sinon detection automatique
+    du paquet pip eclipse-sumo (site-packages/sumo avec bin/ et tools/)."""
+    home = os.environ.get("SUMO_HOME")
+    if home and os.path.isdir(os.path.join(home, "bin")):
+        return home
+    # paquet pip eclipse-sumo installe dans le venv (ou le prefixe courant)
+    cands = []
+    for base in {sys.prefix, getattr(sys, "base_prefix", sys.prefix)}:
+        cands.append(os.path.join(base, "lib", "python%d.%d" % sys.version_info[:2],
+                                  "site-packages", "sumo"))
+    # installations systeme classiques
+    cands += ["/usr/share/sumo", "/usr/local/share/sumo", "/opt/sumo"]
+    for cand in cands:
+        if cand and os.path.isdir(os.path.join(cand, "bin")):
+            return cand
+    return None
+
+
 def find_sumo_tool(name):
+    # 1) PATH (venv activee, etc.)
     p = shutil.which(name)
     if p:
         return p
-    home = os.environ.get("SUMO_HOME")
+    # 2) bin du prefixe Python courant (venv sans activation)
+    p = os.path.join(sys.prefix, "bin", name)
+    if os.path.isfile(p):
+        return p
+    # 3) SUMO_HOME (variable ou detection auto : pip eclipse-sumo, install systeme)
+    home = _sumo_home()
     if home:
-        for cand in (os.path.join(home, "bin", name + ".exe"), os.path.join(home, "bin", name)):
+        for cand in (os.path.join(home, "bin", name), os.path.join(home, "bin", name + ".exe")):
             if os.path.isfile(cand):
                 return cand
-    raise SystemExit("Outil SUMO introuvable : %s. Verifiez SUMO_HOME ou le Path Windows." % name)
+    # RuntimeError (et non SystemExit) : remonte proprement jusqu'au client WebSocket
+    raise RuntimeError(
+        "Outil SUMO introuvable : %s. Installez eclipse-sumo (pip) ou definissez SUMO_HOME." % name)
 
 
 def _prefix(scenario):
     return {"straight": "v2x", "roundabout": "v2x_rb", "city": "v2x_city"}[scenario]
+
+
+def _write_atomic(path, text):
+    """Ecriture atomique : un fichier de routes par graine peut etre produit en parallele."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
 
 
 def _path(scenario, ext):
@@ -149,8 +184,8 @@ def write_network(scenario="straight"):
     os.makedirs(SUMO_DIR, exist_ok=True)
     nod, edg, net = _path(scenario, ".nod.xml"), _path(scenario, ".edg.xml"), _path(scenario, ".net.xml")
     nt, et = network_texts(scenario)
-    open(nod, "w").write(nt)
-    open(edg, "w").write(et)
+    _write_atomic(nod, nt)
+    _write_atomic(edg, et)
     cmd = [find_sumo_tool("netconvert"), "--node-files", nod, "--edge-files", edg,
            "-o", net, "--no-turnarounds"]
     if scenario != "straight":
@@ -219,13 +254,14 @@ def city_routes(num_vehicles, seed=1, waypoints=4):
     return routes
 
 
-def make_routes(num_vehicles, spread=40.0, scenario="straight", cross=10, path=None):
+def make_routes(num_vehicles, spread=40.0, scenario="straight", cross=10, path=None, seed=1):
     """Vehicules v0..v(N-1) (un sur deux vers l'est / l'ouest) ; en plus, `cross` vehicules x0..
-    sur la route transversale (rond-point uniquement). Departs tries (exige par SUMO)."""
+    sur la route transversale (rond-point uniquement). Departs tries (exige par SUMO).
+    `seed` ne sert qu'au scenario "city" (itineraires aleatoires)."""
     os.makedirs(SUMO_DIR, exist_ok=True)
     path = path or _path(scenario, ".rou.xml")
     if scenario == "city":
-        return _make_city_routes(num_vehicles, spread, path)
+        return _make_city_routes(num_vehicles, spread, path, seed)
     routes = route_edges(scenario)
     items = []
     for i in range(num_vehicles):
@@ -250,28 +286,30 @@ def make_routes(num_vehicles, spread=40.0, scenario="straight", cross=10, path=N
     return path
 
 
-def _make_city_routes(num_vehicles, spread, path):
-    with open(path, "w") as f:
-        f.write('<routes>\n')
-        # vehicules volontairement agrandis (6 m x 2,6 m) pour rester visibles a l'ecran
-        f.write('  <vType id="car" accel="2.6" decel="4.5" sigma="0.3" length="6.0" width="2.6" minGap="2.0" '
-                'maxSpeed="%.2f" speedFactor="1.0" speedDev="0.0" color="200,200,200"/>\n' % CITY_SPEED)
-        for i, route in enumerate(city_routes(num_vehicles)):
-            d = i * spread / max(1, num_vehicles)
-            f.write('  <vehicle id="v%d" type="car" depart="%.2f" departLane="free" departSpeed="max">\n'
-                    '    <route edges="%s"/>\n  </vehicle>\n' % (i, d, " ".join(route)))
-        f.write('</routes>\n')
+def _make_city_routes(num_vehicles, spread, path, seed=1):
+    lines = ['<routes>\n']
+    # vehicules volontairement agrandis (6 m x 2,6 m) pour rester visibles a l'ecran
+    lines.append('  <vType id="car" accel="2.6" decel="4.5" sigma="0.3" length="6.0" width="2.6" minGap="2.0" '
+                 'maxSpeed="%.2f" speedFactor="1.0" speedDev="0.0" color="200,200,200"/>\n' % CITY_SPEED)
+    for i, route in enumerate(city_routes(num_vehicles, seed)):
+        d = i * spread / max(1, num_vehicles)
+        lines.append('  <vehicle id="v%d" type="car" depart="%.2f" departLane="free" departSpeed="max">\n'
+                     '    <route edges="%s"/>\n  </vehicle>\n' % (i, d, " ".join(route)))
+    lines.append('</routes>\n')
+    _write_atomic(path, "".join(lines))
     return path
 
 
-def write_config(scenario="straight", end=400):
-    cfg = _path(scenario, ".sumocfg")
+def write_config(scenario="straight", end=400, routes_variant=None):
+    """Fichier .sumocfg ; routes_variant = suffixe de fichier de routes (ex. graines)."""
+    suffix = "" if routes_variant is None else "_%s" % routes_variant
+    cfg = _path(scenario, "%s.sumocfg" % suffix)
     teleport = -1 if scenario == "straight" else 120
     with open(cfg, "w") as f:
         f.write('<configuration>\n'
                 '  <input>\n'
                 '    <net-file value="%s.net.xml"/>\n'
-                '    <route-files value="%s.rou.xml"/>\n'
+                '    <route-files value="%s%s.rou.xml"/>\n'
                 '  </input>\n'
                 '  <time>\n'
                 '    <begin value="0"/>\n'
@@ -284,7 +322,7 @@ def write_config(scenario="straight", end=400):
                 '  <report>\n'
                 '    <no-step-log value="true"/>\n'
                 '  </report>\n'
-                '</configuration>\n' % (_prefix(scenario), _prefix(scenario), end, teleport))
+                '</configuration>\n' % (_prefix(scenario), _prefix(scenario), suffix, end, teleport))
     return cfg
 
 
@@ -292,13 +330,22 @@ def _same(path, text):
     return os.path.isfile(path) and open(path).read() == text
 
 
-def ensure_setup(num_vehicles, spread, scenario="straight", cross=10):
+def ensure_setup(num_vehicles, spread, scenario="straight", cross=10, route_seed=None):
+    """Prepare le reseau + les routes + le .sumocfg. route_seed : variante de
+    routes dediee (v2x_city_r<seed>.rou.xml) pour des runs paralleles et une
+    mobilite differente par graine."""
     nt, et = network_texts(scenario)
     if not (os.path.isfile(_path(scenario, ".net.xml"))
             and _same(_path(scenario, ".nod.xml"), nt) and _same(_path(scenario, ".edg.xml"), et)):
         write_network(scenario)          # reseau absent ou ancien : on le (re)cree
-    make_routes(num_vehicles, spread, scenario, cross)
-    return write_config(scenario)
+    variant = None if route_seed is None else "r%d" % route_seed
+    if variant is None:
+        make_routes(num_vehicles, spread, scenario, cross)
+    else:
+        make_routes(num_vehicles, spread, scenario, cross,
+                    path=os.path.join(SUMO_DIR, _prefix(scenario) + "_%s.rou.xml" % variant),
+                    seed=route_seed)
+    return write_config(scenario, routes_variant=variant)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,15 @@
 """
-Lance les architectures A, B, C, D pour plusieurs nombres de vehicules et plusieurs graines.
+Lance les architectures A, B, C, D, E pour plusieurs nombres de vehicules et plusieurs graines.
 Valeurs par defaut : config/simulation.yaml.
 
 Usage :  python experiments/run_experiments.py --sumo          (positions issues de SUMO)
          python experiments/run_experiments.py                 (positions aleatoires)
          python experiments/run_experiments.py --vehicles 50 200 --seeds 1 2 3 --jobs 4
+
+Scenario accident (mode live, mobilite reelle SUMO + accident PHYSIQUE) :
+         python experiments/run_experiments.py --scenario accident \
+                --configs A_CLOUD_ONLY B_EDGE_CLOUD C_FOG_CLOUD D_EDGE_FOG_CLOUD E_ADAPTIVE \
+                --seeds 1 2 3 4 5 --jobs 3
 
 Sorties : traces brutes -> results/raw/<nom>/<CONFIG>_<N>/seed_<s>/sim_trace*.csv
           resultats     -> results/processed/<nom>/
@@ -12,6 +17,11 @@ Sorties : traces brutes -> results/raw/<nom>/<CONFIG>_<N>/seed_<s>/sim_trace*.cs
                summary_agg.csv  moyenne et IC 95 % sur les graines
                link_load.csv    debit moyen des liens par simulation
           (<nom> = "random" ou "sumo", ou --name)
+
+Scenario accident -> results_accident/<CONFIG>_<N>/seed_<s>/
+               positions.csv, handovers.csv, accident_*.csv/json, sim_trace*.csv
+               + accident_summary_agg.csv (moyennes et IC 95 % sur les graines)
+               + accident_delays_all.csv (tous les delais par vehicule)
 """
 import os, json, argparse, logging
 from concurrent.futures import ProcessPoolExecutor
@@ -25,16 +35,100 @@ from metrics.aggregate import aggregate
 
 
 def _one(job):
-    cfg, n, seed, sim_time, raw, zones = job
+    cfg, n, seed, sim_time, raw, zones, sync, step_s = job
     logging.basicConfig(level=logging.ERROR)
     from yafs_simulation.runner import run_one
     csv = run_one(cfg, n, sim_time, os.path.join(raw, "%s_%d" % (cfg, n), "seed_%d" % seed),
-                  seed=seed, rsu_of_vehicle=zones)
+                  seed=seed, rsu_of_vehicle=zones, sync=sync, step_s=step_s)
     df = summarize(csv, n, sim_time)
+    # architecture E : etiquette de couche STABLE ("adaptive") pour toutes les graines,
+    # sinon l'agregation eclate les groupes quand le debordement n'a pas lieu.
+    from yafs_simulation.architectures import CONFIGS
+    for app, tiers in CONFIGS.get(cfg, {}).items():
+        if isinstance(tiers, list):
+            df.loc[df["app"] == app, "tier"] = "adaptive"
     for col, val in (("seed", seed), ("vehicles", n), ("config", cfg)):
         df.insert(0, col, val)
     load_row = dict(config=cfg, vehicles=n, seed=seed, **link_load(csv, sim_time))
     return df, load_row
+
+
+def _one_accident(job):
+    """Une run accident (mode live) : SUMO + YAFS + arret physique du vehicule percute."""
+    cfg, n, seed, duration_ms, out_root, accident_time, source, radius, step_s, broadcast_s = job
+    logging.basicConfig(level=logging.ERROR)
+    from yafs_simulation.runner import run_one
+    target = os.path.join(out_root, "%s_%d" % (cfg, n), "seed_%d" % seed)
+    os.makedirs(target, exist_ok=True)
+    trace = run_one(cfg, n, duration_ms, target, seed=seed, sync="live", step_s=step_s,
+                    accident={"time_s": accident_time, "source": source, "radius_m": radius,
+                              "broadcast_period_s": broadcast_s},
+                    route_seed=seed)      # mobilite SUMO differente a chaque graine
+    return cfg, n, seed, trace
+
+
+def aggregate_accident(out_root, configs, seeds, vehicles=None):
+    """Synthese multi-graines du scenario accident : moyenne + IC 95 % (Student).
+
+    Les runs de plusieurs flottes (ex. 50 et 200 vehicules) peuvent cohabiter
+    dans out_root : l'agregation est faite par (architecture, flotte).
+    """
+    from metrics.aggregate import _ci95
+    rows, delays = [], []
+    for cfg in configs:
+        for entry in sorted(os.listdir(out_root)) if os.path.isdir(out_root) else []:
+            if not entry.startswith(cfg + "_"):
+                continue
+            try:
+                fleet = int(entry.rsplit("_", 1)[1])
+            except ValueError:
+                continue
+            if vehicles is not None and fleet != vehicles:
+                continue
+            for seed in seeds:
+                d = os.path.join(out_root, entry, "seed_%d" % seed, "accident_summary.csv")
+                if not os.path.isfile(d):
+                    continue
+                s = pd.read_csv(d).iloc[0]
+                rows.append({"config": cfg, "seed": seed, "vehicles": fleet,
+                             "targets_received": s.get("targets_received"),
+                             "mean_notification_ms": s.get("mean_notification_ms"),
+                             "p95_notification_ms": s.get("p95_notification_ms"),
+                             "max_notification_ms": s.get("max_notification_ms"),
+                             "initial_zone_targets": s.get("initial_zone_targets"),
+                             "late_entries": s.get("late_entries"),
+                             "broadcast_cycles": s.get("broadcast_cycles")})
+                dd = os.path.join(os.path.dirname(d), "accident_delays.csv")
+                if os.path.isfile(dd):
+                    df = pd.read_csv(dd)
+                    df.insert(0, "vehicles", fleet)
+                    df.insert(0, "config", cfg)
+                    delays.append(df)
+    if not rows:
+        return None, None
+    detail = pd.DataFrame(rows)
+    detail.to_csv(os.path.join(out_root, "accident_summary_detail.csv"), index=False)
+    if delays:
+        pd.concat(delays).to_csv(os.path.join(out_root, "accident_delays_all.csv"), index=False)
+    agg = detail.groupby(["config", "vehicles"]).agg(
+        seeds=("seed", "nunique"),
+        targets_received_mean=("targets_received", "mean"),
+        mean_notification_ms_mean=("mean_notification_ms", "mean"),
+        p95_notification_ms_mean=("p95_notification_ms", "mean"),
+        max_notification_ms_mean=("max_notification_ms", "mean"),
+        mean_notification_ms_ci95=("mean_notification_ms", _ci95),
+        p95_notification_ms_ci95=("p95_notification_ms", _ci95),
+        max_notification_ms_ci95=("max_notification_ms", _ci95),
+    ).reset_index()
+    # colonnes optionnelles du nouveau mecanisme de diffusion periodique
+    for col, name in (("initial_zone_targets", "initial_zone_targets_mean"),
+                      ("late_entries", "late_entries_mean"),
+                      ("broadcast_cycles", "broadcast_cycles_mean")):
+        if col in detail.columns and detail[col].notna().any():
+            agg = agg.merge(detail.groupby(["config", "vehicles"])[col].mean()
+                            .rename(name).reset_index(), on=["config", "vehicles"])
+    agg.to_csv(os.path.join(out_root, "accident_summary_agg.csv"), index=False)
+    return detail, agg
 
 
 def main(argv=None):
@@ -47,10 +141,53 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=1, help="simulations en parallele (coeurs)")
     ap.add_argument("--name", default=None, help="nom de la serie (defaut : random, ou sumo avec --sumo)")
     ap.add_argument("--raw", default=None, help="dossier des traces (defaut : results/raw/<nom>)")
-    ap.add_argument("--out", default=None, help="dossier des resultats (defaut : results/processed/<nom>)")
+    ap.add_argument("--out", default=None, help="dossier des resultats (defaut : results/processed/<nom> ou results_accident)")
     ap.add_argument("--sumo", action="store_true", help="positions SUMO (scenarios/road/zones_N.json)")
     ap.add_argument("--zones-dir", default=None, help="dossier contenant zones_<N>.json")
+    ap.add_argument("--sync", choices=["snapshot", "live"], default="snapshot")
+    ap.add_argument("--step-s", type=float, default=0.5, help="pas TraCI en secondes pour --sync live")
+    ap.add_argument("--scenario", choices=["periodic", "accident"], default="periodic")
+    ap.add_argument("--accident-time", type=float, default=60.0, help="instant de l'accident SUMO (s)")
+    ap.add_argument("--accident-source", default="v12", help="ID SUMO du vehicule source (defaut v12)")
+    ap.add_argument("--radius", type=float, default=300.0, help="rayon de notification (m)")
+    ap.add_argument("--broadcast-period", type=float, default=3.0,
+                    help="periode de re-diffusion de l'alerte (s) : les vehicules "
+                         "entrant dans la zone apres l'accident recoivent le message "
+                         "a la diffusion suivante, une seule fois")
+    ap.add_argument("--aftermath-s", type=float, default=90.0,
+                    help="duree simulee APRES l'accident (s) : bouchon + alertes + handovers")
     args = ap.parse_args(argv)
+
+    if args.scenario == "accident":
+        accident_time_ms = args.accident_time * 1000.0
+        duration_ms = max(args.time, accident_time_ms + args.aftermath_s * 1000.0)
+        out_root = args.out or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                            "results_accident")
+        os.makedirs(out_root, exist_ok=True)
+        # le reseau est genere une fois ici (ecritures atomiques ensuite, mais on evite
+        # deux netconvert concurrents) ; les routes sont propres a chaque graine
+        from mobility import sumo_network
+        from yafs_simulation.runner import run_one  # noqa: F401  (import prealable des modules)
+        for seed in args.seeds:
+            sumo_network.ensure_setup(args.vehicles[0], spread=40.0, scenario="city", route_seed=seed)
+
+        jobs = [(cfg, n, seed, duration_ms, out_root, args.accident_time,
+                 args.accident_source, args.radius, args.step_s, args.broadcast_period)
+                for cfg in args.configs for n in args.vehicles for seed in args.seeds]
+        if args.jobs > 1:
+            with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+                for cfg, n, seed, trace in pool.map(_one_accident, jobs):
+                    print("== Accident %s | %d vehicules | graine %d ==> %s" % (cfg, n, seed, trace), flush=True)
+        else:
+            for job in jobs:
+                cfg, n, seed, trace = _one_accident(job)
+                print("== Accident %s | %d vehicules | graine %d ==> %s" % (cfg, n, seed, trace), flush=True)
+        detail, agg = aggregate_accident(out_root, args.configs, args.seeds)
+        if agg is not None:
+            print(agg.round(2).to_string(index=False), flush=True)
+            print("Resultats accident ecrits dans", out_root, flush=True)
+        return
+
     if args.sumo and not args.zones_dir:
         args.zones_dir = ROAD_DIR
     name = args.name or ("sumo" if args.zones_dir else "random")
@@ -70,12 +207,12 @@ def main(argv=None):
                 else:
                     print("   (pas de %s : positions aleatoires)" % zf, flush=True)
             for seed in args.seeds:
-                jobs.append((cfg, n, seed, args.time, raw, zones))
+                jobs.append((cfg, n, seed, args.time, raw, zones, args.sync, args.step_s))
 
     frames, loads = [], []
     with ProcessPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         for job, (df, load_row) in zip(jobs, pool.map(_one, jobs)):
-            print("== %s | %d vehicules | graine %d ==" % job[:3], flush=True)
+            print("== %s | %d vehicules | graine %d | sync %s ==" % (job[0], job[1], job[2], job[6]), flush=True)
             print(df[["app", "tier", "sent", "pdr", "success_rate", "mean_ms", "p95_ms", "cpu_util"]]
                   .round(3).to_string(index=False), flush=True)
             frames.append(df)

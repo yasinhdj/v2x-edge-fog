@@ -1,0 +1,1994 @@
+{
+  "event_id": "accident-v12-60000",
+  "source_vehicle": "v12",
+  "position_x": 107.30100457270565,
+  "position_y": 301.6,
+  "timestamp_s": 60.0,
+  "gateway_rsu": 9,
+  "radius_m": 300.0,
+  "broadcast_period_s": 3.0,
+  "target_count": 191,
+  "initial_zone_targets": 177,
+  "late_entries": [
+    "v11",
+    "v111",
+    "v127",
+    "v131",
+    "v157",
+    "v167",
+    "v168",
+    "v177",
+    "v23",
+    "v25",
+    "v26",
+    "v65",
+    "v70",
+    "v83"
+  ],
+  "physical": true,
+  "crashed_vehicles": [
+    "v12"
+  ],
+  "broadcasts": [
+    {
+      "cycle": 0,
+      "t_s": 60.0,
+      "zone_vehicles": 177,
+      "new_targets": [
+        "v0",
+        "v1",
+        "v10",
+        "v100",
+        "v101",
+        "v102",
+        "v103",
+        "v104",
+        "v105",
+        "v106",
+        "v107",
+        "v108",
+        "v109",
+        "v110",
+        "v112",
+        "v113",
+        "v114",
+        "v115",
+        "v116",
+        "v117",
+        "v118",
+        "v119",
+        "v12",
+        "v121",
+        "v122",
+        "v123",
+        "v124",
+        "v125",
+        "v128",
+        "v129",
+        "v13",
+        "v130",
+        "v132",
+        "v133",
+        "v134",
+        "v135",
+        "v136",
+        "v137",
+        "v138",
+        "v139",
+        "v14",
+        "v140",
+        "v141",
+        "v142",
+        "v143",
+        "v144",
+        "v145",
+        "v146",
+        "v147",
+        "v148",
+        "v149",
+        "v15",
+        "v150",
+        "v151",
+        "v152",
+        "v153",
+        "v154",
+        "v155",
+        "v156",
+        "v158",
+        "v159",
+        "v16",
+        "v160",
+        "v161",
+        "v162",
+        "v163",
+        "v164",
+        "v165",
+        "v169",
+        "v17",
+        "v170",
+        "v171",
+        "v172",
+        "v173",
+        "v174",
+        "v175",
+        "v176",
+        "v178",
+        "v179",
+        "v18",
+        "v180",
+        "v182",
+        "v183",
+        "v184",
+        "v185",
+        "v186",
+        "v187",
+        "v188",
+        "v189",
+        "v19",
+        "v190",
+        "v191",
+        "v192",
+        "v193",
+        "v194",
+        "v195",
+        "v196",
+        "v198",
+        "v199",
+        "v2",
+        "v20",
+        "v21",
+        "v22",
+        "v24",
+        "v27",
+        "v28",
+        "v29",
+        "v3",
+        "v30",
+        "v31",
+        "v32",
+        "v33",
+        "v34",
+        "v35",
+        "v36",
+        "v37",
+        "v38",
+        "v39",
+        "v4",
+        "v40",
+        "v41",
+        "v42",
+        "v45",
+        "v46",
+        "v47",
+        "v48",
+        "v49",
+        "v5",
+        "v50",
+        "v51",
+        "v52",
+        "v53",
+        "v54",
+        "v55",
+        "v56",
+        "v57",
+        "v58",
+        "v59",
+        "v6",
+        "v60",
+        "v61",
+        "v62",
+        "v63",
+        "v64",
+        "v66",
+        "v67",
+        "v68",
+        "v69",
+        "v7",
+        "v71",
+        "v72",
+        "v73",
+        "v74",
+        "v75",
+        "v76",
+        "v77",
+        "v78",
+        "v79",
+        "v8",
+        "v80",
+        "v81",
+        "v82",
+        "v84",
+        "v85",
+        "v86",
+        "v87",
+        "v88",
+        "v89",
+        "v9",
+        "v92",
+        "v93",
+        "v94",
+        "v95",
+        "v96",
+        "v97",
+        "v98",
+        "v99"
+      ],
+      "messages": [
+        {
+          "id": 31480,
+          "vehicle_node": 17
+        },
+        {
+          "id": 31481,
+          "vehicle_node": 18
+        },
+        {
+          "id": 31482,
+          "vehicle_node": 27
+        },
+        {
+          "id": 31483,
+          "vehicle_node": 117
+        },
+        {
+          "id": 31484,
+          "vehicle_node": 118
+        },
+        {
+          "id": 31485,
+          "vehicle_node": 119
+        },
+        {
+          "id": 31486,
+          "vehicle_node": 120
+        },
+        {
+          "id": 31487,
+          "vehicle_node": 121
+        },
+        {
+          "id": 31488,
+          "vehicle_node": 122
+        },
+        {
+          "id": 31489,
+          "vehicle_node": 123
+        },
+        {
+          "id": 31490,
+          "vehicle_node": 124
+        },
+        {
+          "id": 31491,
+          "vehicle_node": 125
+        },
+        {
+          "id": 31492,
+          "vehicle_node": 126
+        },
+        {
+          "id": 31493,
+          "vehicle_node": 127
+        },
+        {
+          "id": 31494,
+          "vehicle_node": 129
+        },
+        {
+          "id": 31495,
+          "vehicle_node": 130
+        },
+        {
+          "id": 31496,
+          "vehicle_node": 131
+        },
+        {
+          "id": 31497,
+          "vehicle_node": 132
+        },
+        {
+          "id": 31498,
+          "vehicle_node": 133
+        },
+        {
+          "id": 31499,
+          "vehicle_node": 134
+        },
+        {
+          "id": 31500,
+          "vehicle_node": 135
+        },
+        {
+          "id": 31501,
+          "vehicle_node": 136
+        },
+        {
+          "id": 31502,
+          "vehicle_node": 29
+        },
+        {
+          "id": 31503,
+          "vehicle_node": 138
+        },
+        {
+          "id": 31504,
+          "vehicle_node": 139
+        },
+        {
+          "id": 31505,
+          "vehicle_node": 140
+        },
+        {
+          "id": 31506,
+          "vehicle_node": 141
+        },
+        {
+          "id": 31507,
+          "vehicle_node": 142
+        },
+        {
+          "id": 31508,
+          "vehicle_node": 145
+        },
+        {
+          "id": 31509,
+          "vehicle_node": 146
+        },
+        {
+          "id": 31510,
+          "vehicle_node": 30
+        },
+        {
+          "id": 31511,
+          "vehicle_node": 147
+        },
+        {
+          "id": 31512,
+          "vehicle_node": 149
+        },
+        {
+          "id": 31513,
+          "vehicle_node": 150
+        },
+        {
+          "id": 31514,
+          "vehicle_node": 151
+        },
+        {
+          "id": 31515,
+          "vehicle_node": 152
+        },
+        {
+          "id": 31516,
+          "vehicle_node": 153
+        },
+        {
+          "id": 31517,
+          "vehicle_node": 154
+        },
+        {
+          "id": 31518,
+          "vehicle_node": 155
+        },
+        {
+          "id": 31519,
+          "vehicle_node": 156
+        },
+        {
+          "id": 31520,
+          "vehicle_node": 31
+        },
+        {
+          "id": 31521,
+          "vehicle_node": 157
+        },
+        {
+          "id": 31522,
+          "vehicle_node": 158
+        },
+        {
+          "id": 31523,
+          "vehicle_node": 159
+        },
+        {
+          "id": 31524,
+          "vehicle_node": 160
+        },
+        {
+          "id": 31525,
+          "vehicle_node": 161
+        },
+        {
+          "id": 31526,
+          "vehicle_node": 162
+        },
+        {
+          "id": 31527,
+          "vehicle_node": 163
+        },
+        {
+          "id": 31528,
+          "vehicle_node": 164
+        },
+        {
+          "id": 31529,
+          "vehicle_node": 165
+        },
+        {
+          "id": 31530,
+          "vehicle_node": 166
+        },
+        {
+          "id": 31531,
+          "vehicle_node": 32
+        },
+        {
+          "id": 31532,
+          "vehicle_node": 167
+        },
+        {
+          "id": 31533,
+          "vehicle_node": 168
+        },
+        {
+          "id": 31534,
+          "vehicle_node": 169
+        },
+        {
+          "id": 31535,
+          "vehicle_node": 170
+        },
+        {
+          "id": 31536,
+          "vehicle_node": 171
+        },
+        {
+          "id": 31537,
+          "vehicle_node": 172
+        },
+        {
+          "id": 31538,
+          "vehicle_node": 173
+        },
+        {
+          "id": 31539,
+          "vehicle_node": 175
+        },
+        {
+          "id": 31540,
+          "vehicle_node": 176
+        },
+        {
+          "id": 31541,
+          "vehicle_node": 33
+        },
+        {
+          "id": 31542,
+          "vehicle_node": 177
+        },
+        {
+          "id": 31543,
+          "vehicle_node": 178
+        },
+        {
+          "id": 31544,
+          "vehicle_node": 179
+        },
+        {
+          "id": 31545,
+          "vehicle_node": 180
+        },
+        {
+          "id": 31546,
+          "vehicle_node": 181
+        },
+        {
+          "id": 31547,
+          "vehicle_node": 182
+        },
+        {
+          "id": 31548,
+          "vehicle_node": 186
+        },
+        {
+          "id": 31549,
+          "vehicle_node": 34
+        },
+        {
+          "id": 31550,
+          "vehicle_node": 187
+        },
+        {
+          "id": 31551,
+          "vehicle_node": 188
+        },
+        {
+          "id": 31552,
+          "vehicle_node": 189
+        },
+        {
+          "id": 31553,
+          "vehicle_node": 190
+        },
+        {
+          "id": 31554,
+          "vehicle_node": 191
+        },
+        {
+          "id": 31555,
+          "vehicle_node": 192
+        },
+        {
+          "id": 31556,
+          "vehicle_node": 193
+        },
+        {
+          "id": 31557,
+          "vehicle_node": 195
+        },
+        {
+          "id": 31558,
+          "vehicle_node": 196
+        },
+        {
+          "id": 31559,
+          "vehicle_node": 35
+        },
+        {
+          "id": 31560,
+          "vehicle_node": 197
+        },
+        {
+          "id": 31561,
+          "vehicle_node": 199
+        },
+        {
+          "id": 31562,
+          "vehicle_node": 200
+        },
+        {
+          "id": 31563,
+          "vehicle_node": 201
+        },
+        {
+          "id": 31564,
+          "vehicle_node": 202
+        },
+        {
+          "id": 31565,
+          "vehicle_node": 203
+        },
+        {
+          "id": 31566,
+          "vehicle_node": 204
+        },
+        {
+          "id": 31567,
+          "vehicle_node": 205
+        },
+        {
+          "id": 31568,
+          "vehicle_node": 206
+        },
+        {
+          "id": 31569,
+          "vehicle_node": 36
+        },
+        {
+          "id": 31570,
+          "vehicle_node": 207
+        },
+        {
+          "id": 31571,
+          "vehicle_node": 208
+        },
+        {
+          "id": 31572,
+          "vehicle_node": 209
+        },
+        {
+          "id": 31573,
+          "vehicle_node": 210
+        },
+        {
+          "id": 31574,
+          "vehicle_node": 211
+        },
+        {
+          "id": 31575,
+          "vehicle_node": 212
+        },
+        {
+          "id": 31576,
+          "vehicle_node": 213
+        },
+        {
+          "id": 31577,
+          "vehicle_node": 215
+        },
+        {
+          "id": 31578,
+          "vehicle_node": 216
+        },
+        {
+          "id": 31579,
+          "vehicle_node": 19
+        },
+        {
+          "id": 31580,
+          "vehicle_node": 37
+        },
+        {
+          "id": 31581,
+          "vehicle_node": 38
+        },
+        {
+          "id": 31582,
+          "vehicle_node": 39
+        },
+        {
+          "id": 31583,
+          "vehicle_node": 41
+        },
+        {
+          "id": 31584,
+          "vehicle_node": 44
+        },
+        {
+          "id": 31585,
+          "vehicle_node": 45
+        },
+        {
+          "id": 31586,
+          "vehicle_node": 46
+        },
+        {
+          "id": 31587,
+          "vehicle_node": 20
+        },
+        {
+          "id": 31588,
+          "vehicle_node": 47
+        },
+        {
+          "id": 31589,
+          "vehicle_node": 48
+        },
+        {
+          "id": 31590,
+          "vehicle_node": 49
+        },
+        {
+          "id": 31591,
+          "vehicle_node": 50
+        },
+        {
+          "id": 31592,
+          "vehicle_node": 51
+        },
+        {
+          "id": 31593,
+          "vehicle_node": 52
+        },
+        {
+          "id": 31594,
+          "vehicle_node": 53
+        },
+        {
+          "id": 31595,
+          "vehicle_node": 54
+        },
+        {
+          "id": 31596,
+          "vehicle_node": 55
+        },
+        {
+          "id": 31597,
+          "vehicle_node": 56
+        },
+        {
+          "id": 31598,
+          "vehicle_node": 21
+        },
+        {
+          "id": 31599,
+          "vehicle_node": 57
+        },
+        {
+          "id": 31600,
+          "vehicle_node": 58
+        },
+        {
+          "id": 31601,
+          "vehicle_node": 59
+        },
+        {
+          "id": 31602,
+          "vehicle_node": 62
+        },
+        {
+          "id": 31603,
+          "vehicle_node": 63
+        },
+        {
+          "id": 31604,
+          "vehicle_node": 64
+        },
+        {
+          "id": 31605,
+          "vehicle_node": 65
+        },
+        {
+          "id": 31606,
+          "vehicle_node": 66
+        },
+        {
+          "id": 31607,
+          "vehicle_node": 22
+        },
+        {
+          "id": 31608,
+          "vehicle_node": 67
+        },
+        {
+          "id": 31609,
+          "vehicle_node": 68
+        },
+        {
+          "id": 31610,
+          "vehicle_node": 69
+        },
+        {
+          "id": 31611,
+          "vehicle_node": 70
+        },
+        {
+          "id": 31612,
+          "vehicle_node": 71
+        },
+        {
+          "id": 31613,
+          "vehicle_node": 72
+        },
+        {
+          "id": 31614,
+          "vehicle_node": 73
+        },
+        {
+          "id": 31615,
+          "vehicle_node": 74
+        },
+        {
+          "id": 31616,
+          "vehicle_node": 75
+        },
+        {
+          "id": 31617,
+          "vehicle_node": 76
+        },
+        {
+          "id": 31618,
+          "vehicle_node": 23
+        },
+        {
+          "id": 31619,
+          "vehicle_node": 77
+        },
+        {
+          "id": 31620,
+          "vehicle_node": 78
+        },
+        {
+          "id": 31621,
+          "vehicle_node": 79
+        },
+        {
+          "id": 31622,
+          "vehicle_node": 80
+        },
+        {
+          "id": 31623,
+          "vehicle_node": 81
+        },
+        {
+          "id": 31624,
+          "vehicle_node": 83
+        },
+        {
+          "id": 31625,
+          "vehicle_node": 84
+        },
+        {
+          "id": 31626,
+          "vehicle_node": 85
+        },
+        {
+          "id": 31627,
+          "vehicle_node": 86
+        },
+        {
+          "id": 31628,
+          "vehicle_node": 24
+        },
+        {
+          "id": 31629,
+          "vehicle_node": 88
+        },
+        {
+          "id": 31630,
+          "vehicle_node": 89
+        },
+        {
+          "id": 31631,
+          "vehicle_node": 90
+        },
+        {
+          "id": 31632,
+          "vehicle_node": 91
+        },
+        {
+          "id": 31633,
+          "vehicle_node": 92
+        },
+        {
+          "id": 31634,
+          "vehicle_node": 93
+        },
+        {
+          "id": 31635,
+          "vehicle_node": 94
+        },
+        {
+          "id": 31636,
+          "vehicle_node": 95
+        },
+        {
+          "id": 31637,
+          "vehicle_node": 96
+        },
+        {
+          "id": 31638,
+          "vehicle_node": 25
+        },
+        {
+          "id": 31639,
+          "vehicle_node": 97
+        },
+        {
+          "id": 31640,
+          "vehicle_node": 98
+        },
+        {
+          "id": 31641,
+          "vehicle_node": 99
+        },
+        {
+          "id": 31642,
+          "vehicle_node": 101
+        },
+        {
+          "id": 31643,
+          "vehicle_node": 102
+        },
+        {
+          "id": 31644,
+          "vehicle_node": 103
+        },
+        {
+          "id": 31645,
+          "vehicle_node": 104
+        },
+        {
+          "id": 31646,
+          "vehicle_node": 105
+        },
+        {
+          "id": 31647,
+          "vehicle_node": 106
+        },
+        {
+          "id": 31648,
+          "vehicle_node": 26
+        },
+        {
+          "id": 31649,
+          "vehicle_node": 109
+        },
+        {
+          "id": 31650,
+          "vehicle_node": 110
+        },
+        {
+          "id": 31651,
+          "vehicle_node": 111
+        },
+        {
+          "id": 31652,
+          "vehicle_node": 112
+        },
+        {
+          "id": 31653,
+          "vehicle_node": 113
+        },
+        {
+          "id": 31654,
+          "vehicle_node": 114
+        },
+        {
+          "id": 31655,
+          "vehicle_node": 115
+        },
+        {
+          "id": 31656,
+          "vehicle_node": 116
+        }
+      ]
+    },
+    {
+      "cycle": 1,
+      "t_s": 63.0,
+      "zone_vehicles": 178,
+      "new_targets": [
+        "v111",
+        "v177",
+        "v83"
+      ],
+      "messages": [
+        {
+          "id": 33230,
+          "vehicle_node": 128
+        },
+        {
+          "id": 33231,
+          "vehicle_node": 194
+        },
+        {
+          "id": 33232,
+          "vehicle_node": 100
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "t_s": 66.0,
+      "zone_vehicles": 179,
+      "new_targets": [
+        "v25"
+      ],
+      "messages": [
+        {
+          "id": 34706,
+          "vehicle_node": 42
+        }
+      ]
+    },
+    {
+      "cycle": 3,
+      "t_s": 69.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 4,
+      "t_s": 72.0,
+      "zone_vehicles": 176,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 5,
+      "t_s": 75.0,
+      "zone_vehicles": 175,
+      "new_targets": [
+        "v11"
+      ],
+      "messages": [
+        {
+          "id": 39385,
+          "vehicle_node": 28
+        }
+      ]
+    },
+    {
+      "cycle": 6,
+      "t_s": 78.0,
+      "zone_vehicles": 176,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 7,
+      "t_s": 81.0,
+      "zone_vehicles": 179,
+      "new_targets": [
+        "v157",
+        "v26",
+        "v65"
+      ],
+      "messages": [
+        {
+          "id": 42466,
+          "vehicle_node": 174
+        },
+        {
+          "id": 42467,
+          "vehicle_node": 43
+        },
+        {
+          "id": 42468,
+          "vehicle_node": 82
+        }
+      ]
+    },
+    {
+      "cycle": 8,
+      "t_s": 84.0,
+      "zone_vehicles": 176,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 9,
+      "t_s": 87.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 10,
+      "t_s": 90.0,
+      "zone_vehicles": 176,
+      "new_targets": [
+        "v167"
+      ],
+      "messages": [
+        {
+          "id": 47162,
+          "vehicle_node": 184
+        }
+      ]
+    },
+    {
+      "cycle": 11,
+      "t_s": 93.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 12,
+      "t_s": 96.0,
+      "zone_vehicles": 178,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 13,
+      "t_s": 99.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 14,
+      "t_s": 102.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 15,
+      "t_s": 105.0,
+      "zone_vehicles": 177,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 16,
+      "t_s": 108.0,
+      "zone_vehicles": 176,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 17,
+      "t_s": 111.0,
+      "zone_vehicles": 174,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 18,
+      "t_s": 114.0,
+      "zone_vehicles": 174,
+      "new_targets": [
+        "v23"
+      ],
+      "messages": [
+        {
+          "id": 59469,
+          "vehicle_node": 40
+        }
+      ]
+    },
+    {
+      "cycle": 19,
+      "t_s": 117.0,
+      "zone_vehicles": 175,
+      "new_targets": [
+        "v70"
+      ],
+      "messages": [
+        {
+          "id": 61055,
+          "vehicle_node": 87
+        }
+      ]
+    },
+    {
+      "cycle": 20,
+      "t_s": 120.0,
+      "zone_vehicles": 173,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 21,
+      "t_s": 123.0,
+      "zone_vehicles": 171,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 22,
+      "t_s": 126.0,
+      "zone_vehicles": 165,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 23,
+      "t_s": 129.0,
+      "zone_vehicles": 165,
+      "new_targets": [
+        "v131"
+      ],
+      "messages": [
+        {
+          "id": 67280,
+          "vehicle_node": 148
+        }
+      ]
+    },
+    {
+      "cycle": 24,
+      "t_s": 132.0,
+      "zone_vehicles": 167,
+      "new_targets": [
+        "v168"
+      ],
+      "messages": [
+        {
+          "id": 68852,
+          "vehicle_node": 185
+        }
+      ]
+    },
+    {
+      "cycle": 25,
+      "t_s": 135.0,
+      "zone_vehicles": 167,
+      "new_targets": [
+        "v127"
+      ],
+      "messages": [
+        {
+          "id": 70425,
+          "vehicle_node": 144
+        }
+      ]
+    },
+    {
+      "cycle": 26,
+      "t_s": 138.0,
+      "zone_vehicles": 166,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 27,
+      "t_s": 141.0,
+      "zone_vehicles": 167,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 28,
+      "t_s": 144.0,
+      "zone_vehicles": 169,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 29,
+      "t_s": 147.0,
+      "zone_vehicles": 167,
+      "new_targets": [],
+      "messages": []
+    },
+    {
+      "cycle": 30,
+      "t_s": 150.0,
+      "zone_vehicles": 166,
+      "new_targets": [],
+      "messages": []
+    }
+  ],
+  "injected_messages": [
+    {
+      "id": 31480,
+      "vehicle_node": 17
+    },
+    {
+      "id": 31481,
+      "vehicle_node": 18
+    },
+    {
+      "id": 31482,
+      "vehicle_node": 27
+    },
+    {
+      "id": 31483,
+      "vehicle_node": 117
+    },
+    {
+      "id": 31484,
+      "vehicle_node": 118
+    },
+    {
+      "id": 31485,
+      "vehicle_node": 119
+    },
+    {
+      "id": 31486,
+      "vehicle_node": 120
+    },
+    {
+      "id": 31487,
+      "vehicle_node": 121
+    },
+    {
+      "id": 31488,
+      "vehicle_node": 122
+    },
+    {
+      "id": 31489,
+      "vehicle_node": 123
+    },
+    {
+      "id": 31490,
+      "vehicle_node": 124
+    },
+    {
+      "id": 31491,
+      "vehicle_node": 125
+    },
+    {
+      "id": 31492,
+      "vehicle_node": 126
+    },
+    {
+      "id": 31493,
+      "vehicle_node": 127
+    },
+    {
+      "id": 31494,
+      "vehicle_node": 129
+    },
+    {
+      "id": 31495,
+      "vehicle_node": 130
+    },
+    {
+      "id": 31496,
+      "vehicle_node": 131
+    },
+    {
+      "id": 31497,
+      "vehicle_node": 132
+    },
+    {
+      "id": 31498,
+      "vehicle_node": 133
+    },
+    {
+      "id": 31499,
+      "vehicle_node": 134
+    },
+    {
+      "id": 31500,
+      "vehicle_node": 135
+    },
+    {
+      "id": 31501,
+      "vehicle_node": 136
+    },
+    {
+      "id": 31502,
+      "vehicle_node": 29
+    },
+    {
+      "id": 31503,
+      "vehicle_node": 138
+    },
+    {
+      "id": 31504,
+      "vehicle_node": 139
+    },
+    {
+      "id": 31505,
+      "vehicle_node": 140
+    },
+    {
+      "id": 31506,
+      "vehicle_node": 141
+    },
+    {
+      "id": 31507,
+      "vehicle_node": 142
+    },
+    {
+      "id": 31508,
+      "vehicle_node": 145
+    },
+    {
+      "id": 31509,
+      "vehicle_node": 146
+    },
+    {
+      "id": 31510,
+      "vehicle_node": 30
+    },
+    {
+      "id": 31511,
+      "vehicle_node": 147
+    },
+    {
+      "id": 31512,
+      "vehicle_node": 149
+    },
+    {
+      "id": 31513,
+      "vehicle_node": 150
+    },
+    {
+      "id": 31514,
+      "vehicle_node": 151
+    },
+    {
+      "id": 31515,
+      "vehicle_node": 152
+    },
+    {
+      "id": 31516,
+      "vehicle_node": 153
+    },
+    {
+      "id": 31517,
+      "vehicle_node": 154
+    },
+    {
+      "id": 31518,
+      "vehicle_node": 155
+    },
+    {
+      "id": 31519,
+      "vehicle_node": 156
+    },
+    {
+      "id": 31520,
+      "vehicle_node": 31
+    },
+    {
+      "id": 31521,
+      "vehicle_node": 157
+    },
+    {
+      "id": 31522,
+      "vehicle_node": 158
+    },
+    {
+      "id": 31523,
+      "vehicle_node": 159
+    },
+    {
+      "id": 31524,
+      "vehicle_node": 160
+    },
+    {
+      "id": 31525,
+      "vehicle_node": 161
+    },
+    {
+      "id": 31526,
+      "vehicle_node": 162
+    },
+    {
+      "id": 31527,
+      "vehicle_node": 163
+    },
+    {
+      "id": 31528,
+      "vehicle_node": 164
+    },
+    {
+      "id": 31529,
+      "vehicle_node": 165
+    },
+    {
+      "id": 31530,
+      "vehicle_node": 166
+    },
+    {
+      "id": 31531,
+      "vehicle_node": 32
+    },
+    {
+      "id": 31532,
+      "vehicle_node": 167
+    },
+    {
+      "id": 31533,
+      "vehicle_node": 168
+    },
+    {
+      "id": 31534,
+      "vehicle_node": 169
+    },
+    {
+      "id": 31535,
+      "vehicle_node": 170
+    },
+    {
+      "id": 31536,
+      "vehicle_node": 171
+    },
+    {
+      "id": 31537,
+      "vehicle_node": 172
+    },
+    {
+      "id": 31538,
+      "vehicle_node": 173
+    },
+    {
+      "id": 31539,
+      "vehicle_node": 175
+    },
+    {
+      "id": 31540,
+      "vehicle_node": 176
+    },
+    {
+      "id": 31541,
+      "vehicle_node": 33
+    },
+    {
+      "id": 31542,
+      "vehicle_node": 177
+    },
+    {
+      "id": 31543,
+      "vehicle_node": 178
+    },
+    {
+      "id": 31544,
+      "vehicle_node": 179
+    },
+    {
+      "id": 31545,
+      "vehicle_node": 180
+    },
+    {
+      "id": 31546,
+      "vehicle_node": 181
+    },
+    {
+      "id": 31547,
+      "vehicle_node": 182
+    },
+    {
+      "id": 31548,
+      "vehicle_node": 186
+    },
+    {
+      "id": 31549,
+      "vehicle_node": 34
+    },
+    {
+      "id": 31550,
+      "vehicle_node": 187
+    },
+    {
+      "id": 31551,
+      "vehicle_node": 188
+    },
+    {
+      "id": 31552,
+      "vehicle_node": 189
+    },
+    {
+      "id": 31553,
+      "vehicle_node": 190
+    },
+    {
+      "id": 31554,
+      "vehicle_node": 191
+    },
+    {
+      "id": 31555,
+      "vehicle_node": 192
+    },
+    {
+      "id": 31556,
+      "vehicle_node": 193
+    },
+    {
+      "id": 31557,
+      "vehicle_node": 195
+    },
+    {
+      "id": 31558,
+      "vehicle_node": 196
+    },
+    {
+      "id": 31559,
+      "vehicle_node": 35
+    },
+    {
+      "id": 31560,
+      "vehicle_node": 197
+    },
+    {
+      "id": 31561,
+      "vehicle_node": 199
+    },
+    {
+      "id": 31562,
+      "vehicle_node": 200
+    },
+    {
+      "id": 31563,
+      "vehicle_node": 201
+    },
+    {
+      "id": 31564,
+      "vehicle_node": 202
+    },
+    {
+      "id": 31565,
+      "vehicle_node": 203
+    },
+    {
+      "id": 31566,
+      "vehicle_node": 204
+    },
+    {
+      "id": 31567,
+      "vehicle_node": 205
+    },
+    {
+      "id": 31568,
+      "vehicle_node": 206
+    },
+    {
+      "id": 31569,
+      "vehicle_node": 36
+    },
+    {
+      "id": 31570,
+      "vehicle_node": 207
+    },
+    {
+      "id": 31571,
+      "vehicle_node": 208
+    },
+    {
+      "id": 31572,
+      "vehicle_node": 209
+    },
+    {
+      "id": 31573,
+      "vehicle_node": 210
+    },
+    {
+      "id": 31574,
+      "vehicle_node": 211
+    },
+    {
+      "id": 31575,
+      "vehicle_node": 212
+    },
+    {
+      "id": 31576,
+      "vehicle_node": 213
+    },
+    {
+      "id": 31577,
+      "vehicle_node": 215
+    },
+    {
+      "id": 31578,
+      "vehicle_node": 216
+    },
+    {
+      "id": 31579,
+      "vehicle_node": 19
+    },
+    {
+      "id": 31580,
+      "vehicle_node": 37
+    },
+    {
+      "id": 31581,
+      "vehicle_node": 38
+    },
+    {
+      "id": 31582,
+      "vehicle_node": 39
+    },
+    {
+      "id": 31583,
+      "vehicle_node": 41
+    },
+    {
+      "id": 31584,
+      "vehicle_node": 44
+    },
+    {
+      "id": 31585,
+      "vehicle_node": 45
+    },
+    {
+      "id": 31586,
+      "vehicle_node": 46
+    },
+    {
+      "id": 31587,
+      "vehicle_node": 20
+    },
+    {
+      "id": 31588,
+      "vehicle_node": 47
+    },
+    {
+      "id": 31589,
+      "vehicle_node": 48
+    },
+    {
+      "id": 31590,
+      "vehicle_node": 49
+    },
+    {
+      "id": 31591,
+      "vehicle_node": 50
+    },
+    {
+      "id": 31592,
+      "vehicle_node": 51
+    },
+    {
+      "id": 31593,
+      "vehicle_node": 52
+    },
+    {
+      "id": 31594,
+      "vehicle_node": 53
+    },
+    {
+      "id": 31595,
+      "vehicle_node": 54
+    },
+    {
+      "id": 31596,
+      "vehicle_node": 55
+    },
+    {
+      "id": 31597,
+      "vehicle_node": 56
+    },
+    {
+      "id": 31598,
+      "vehicle_node": 21
+    },
+    {
+      "id": 31599,
+      "vehicle_node": 57
+    },
+    {
+      "id": 31600,
+      "vehicle_node": 58
+    },
+    {
+      "id": 31601,
+      "vehicle_node": 59
+    },
+    {
+      "id": 31602,
+      "vehicle_node": 62
+    },
+    {
+      "id": 31603,
+      "vehicle_node": 63
+    },
+    {
+      "id": 31604,
+      "vehicle_node": 64
+    },
+    {
+      "id": 31605,
+      "vehicle_node": 65
+    },
+    {
+      "id": 31606,
+      "vehicle_node": 66
+    },
+    {
+      "id": 31607,
+      "vehicle_node": 22
+    },
+    {
+      "id": 31608,
+      "vehicle_node": 67
+    },
+    {
+      "id": 31609,
+      "vehicle_node": 68
+    },
+    {
+      "id": 31610,
+      "vehicle_node": 69
+    },
+    {
+      "id": 31611,
+      "vehicle_node": 70
+    },
+    {
+      "id": 31612,
+      "vehicle_node": 71
+    },
+    {
+      "id": 31613,
+      "vehicle_node": 72
+    },
+    {
+      "id": 31614,
+      "vehicle_node": 73
+    },
+    {
+      "id": 31615,
+      "vehicle_node": 74
+    },
+    {
+      "id": 31616,
+      "vehicle_node": 75
+    },
+    {
+      "id": 31617,
+      "vehicle_node": 76
+    },
+    {
+      "id": 31618,
+      "vehicle_node": 23
+    },
+    {
+      "id": 31619,
+      "vehicle_node": 77
+    },
+    {
+      "id": 31620,
+      "vehicle_node": 78
+    },
+    {
+      "id": 31621,
+      "vehicle_node": 79
+    },
+    {
+      "id": 31622,
+      "vehicle_node": 80
+    },
+    {
+      "id": 31623,
+      "vehicle_node": 81
+    },
+    {
+      "id": 31624,
+      "vehicle_node": 83
+    },
+    {
+      "id": 31625,
+      "vehicle_node": 84
+    },
+    {
+      "id": 31626,
+      "vehicle_node": 85
+    },
+    {
+      "id": 31627,
+      "vehicle_node": 86
+    },
+    {
+      "id": 31628,
+      "vehicle_node": 24
+    },
+    {
+      "id": 31629,
+      "vehicle_node": 88
+    },
+    {
+      "id": 31630,
+      "vehicle_node": 89
+    },
+    {
+      "id": 31631,
+      "vehicle_node": 90
+    },
+    {
+      "id": 31632,
+      "vehicle_node": 91
+    },
+    {
+      "id": 31633,
+      "vehicle_node": 92
+    },
+    {
+      "id": 31634,
+      "vehicle_node": 93
+    },
+    {
+      "id": 31635,
+      "vehicle_node": 94
+    },
+    {
+      "id": 31636,
+      "vehicle_node": 95
+    },
+    {
+      "id": 31637,
+      "vehicle_node": 96
+    },
+    {
+      "id": 31638,
+      "vehicle_node": 25
+    },
+    {
+      "id": 31639,
+      "vehicle_node": 97
+    },
+    {
+      "id": 31640,
+      "vehicle_node": 98
+    },
+    {
+      "id": 31641,
+      "vehicle_node": 99
+    },
+    {
+      "id": 31642,
+      "vehicle_node": 101
+    },
+    {
+      "id": 31643,
+      "vehicle_node": 102
+    },
+    {
+      "id": 31644,
+      "vehicle_node": 103
+    },
+    {
+      "id": 31645,
+      "vehicle_node": 104
+    },
+    {
+      "id": 31646,
+      "vehicle_node": 105
+    },
+    {
+      "id": 31647,
+      "vehicle_node": 106
+    },
+    {
+      "id": 31648,
+      "vehicle_node": 26
+    },
+    {
+      "id": 31649,
+      "vehicle_node": 109
+    },
+    {
+      "id": 31650,
+      "vehicle_node": 110
+    },
+    {
+      "id": 31651,
+      "vehicle_node": 111
+    },
+    {
+      "id": 31652,
+      "vehicle_node": 112
+    },
+    {
+      "id": 31653,
+      "vehicle_node": 113
+    },
+    {
+      "id": 31654,
+      "vehicle_node": 114
+    },
+    {
+      "id": 31655,
+      "vehicle_node": 115
+    },
+    {
+      "id": 31656,
+      "vehicle_node": 116
+    },
+    {
+      "id": 33230,
+      "vehicle_node": 128
+    },
+    {
+      "id": 33231,
+      "vehicle_node": 194
+    },
+    {
+      "id": 33232,
+      "vehicle_node": 100
+    },
+    {
+      "id": 34706,
+      "vehicle_node": 42
+    },
+    {
+      "id": 39385,
+      "vehicle_node": 28
+    },
+    {
+      "id": 42466,
+      "vehicle_node": 174
+    },
+    {
+      "id": 42467,
+      "vehicle_node": 43
+    },
+    {
+      "id": 42468,
+      "vehicle_node": 82
+    },
+    {
+      "id": 47162,
+      "vehicle_node": 184
+    },
+    {
+      "id": 59469,
+      "vehicle_node": 40
+    },
+    {
+      "id": 61055,
+      "vehicle_node": 87
+    },
+    {
+      "id": 67280,
+      "vehicle_node": 148
+    },
+    {
+      "id": 68852,
+      "vehicle_node": 185
+    },
+    {
+      "id": 70425,
+      "vehicle_node": 144
+    }
+  ]
+}
